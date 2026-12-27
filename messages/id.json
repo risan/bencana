@@ -64,7 +64,7 @@
   "regions_title": "Bencana di semua daerah",
   "regions_lede": "Pilih provinsi, kabupaten, atau kota untuk melihat korban dan rumah rusak setiap tahun.",
   "region_title": "Bencana di {name}",
-  "region_lede": "Pada {start}–{end}, BNPB mencatat {victims} orang meninggal atau hilang dan {homes} rumah rusak berat dan sedang karena bencana di {name}.",
+  "region_lede": "Pada {start}–{end}, {victims} orang meninggal atau hilang dan {homes} rumah rusak berat dan sedang karena bencana di {name}, menurut data BNPB.",
   "region_intro_province": "{link} punya {population} penduduk. Angkanya adalah jumlah semua kabupaten dan kotanya.",
   "worst_year": "Terbanyak: {count} ({year})",
   "history_title": "Dari tahun ke tahun",
@@ -104,5 +104,6 @@
   "json_fields": "Setiap daerah punya angka asli BNPB, lalu victims (meninggal dan hilang) dan homes (rumah rusak berat dan sedang) seperti di situs ini. Kalau corrected bernilai true, keduanya memuat koreksi kami. Jangan menjumlahkan provinces dan regencies, karena provinsi sudah memuat kabupaten dan kotanya.",
   "source_fixes_title": "Angka yang kami koreksi",
   "source_fixes": "BNPB kadang mencatat satu bencana dua kali, misalnya sebagai banjir dan sebagai longsor. Kami mencarinya di {link}, yang memuat data BNPB per bencana sampai 2019. Kami memeriksa daerah yang punya dua catatan dalam empat hari, masing-masing dengan paling sedikit 3 korban dan jumlah yang hampir sama. Bencana seperti itu kami hitung sekali. Dua angka lain kami koreksi karena tidak cocok dengan berita atau dengan jumlah orang yang terdampak. Jumlah provinsi dan nasional memakai koreksi ini, jadi sedikit berbeda dari BNPB.",
-  "source_fixes_late": "Untuk 2020 dan sesudahnya, kami tidak menemukan data per bencana yang boleh diunduh program. Untuk tahun-tahun itu, kami hanya membandingkan sebagian korban terbanyak dengan berita, jadi mungkin masih ada bencana yang tercatat dua kali."
+  "source_fixes_late": "Untuk 2020 dan sesudahnya, kami tidak menemukan data per bencana yang boleh diunduh program. Untuk tahun-tahun itu, kami hanya membandingkan sebagian korban terbanyak dengan berita, jadi mungkin masih ada bencana yang tercatat dua kali.",
+  "region_lede_corrected": "Pada {start}–{end}, {victims} orang meninggal atau hilang dan {homes} rumah rusak berat dan sedang karena bencana di {name}, menurut data BNPB dengan koreksi kami."
 }
