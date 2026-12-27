@@ -1,0 +1,193 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { totalOf } from '../../../lib/api.js';
+import { correctionsIn, eventsOf, FIRST_YEAR, isProvince, LAST_YEAR, numbersOf, recordsOf, regions, years } from '../../../lib/data.js';
+import { formatNumber } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { icon } from '../../../lib/icons.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths(regions.map(({ slug }) => ({ params: { region: slug } })));
+
+const locale = Astro.currentLocale ?? 'id';
+const region = regions.find(({ slug }) => slug === Astro.params.region);
+const { name, code, province, population } = region;
+const number = (value) => formatNumber(value, locale);
+const nameOf = (other) => regions.find((item) => item.code === other).name;
+// Where the site has another number than BNPB.
+const fixes = correctionsIn(code).flatMap(({ code: other, year, counted, reason, url }) => {
+  const { dead, missing, homes_heavy: heavy, homes_medium: medium } = recordsOf(other, year);
+  const before = { victims: dead + missing, homes: heavy + medium };
+
+  return {
+    title: m.correction_title({ name: nameOf(other), year }),
+    changes: Object.entries(counted).map(([field, value]) =>
+      m.correction_change({
+        field: field === 'homes' ? m.measure_homes() : m.measure_victims(),
+        before: number(before[field]),
+        after: number(value),
+      }),
+    ),
+    reason: reason[locale],
+    url,
+  };
+});
+const history = years.toReversed().map((year) => ({ year, ...numbersOf(code, year), events: eventsOf(code, year) }));
+const total = totalOf(code);
+const most = Math.max(...history.map(({ victims }) => victims));
+const worstYears = history.filter(({ victims }) => victims === most).map(({ year }) => year);
+const highest = { victims: most, homes: Math.max(...history.map(({ homes }) => homes)) };
+const period = { start: FIRST_YEAR, end: LAST_YEAR };
+const lede = m.region_lede({ name, victims: number(total.victims), homes: number(total.homes), ...period });
+const mapQuery = new URLSearchParams({ ...(isProvince(region) && { tingkat: 'provinsi' }), daerah: code });
+const figures = [
+  [m.measure_victims(), total.victims, most ? m.worst_year({ year: worstYears.toReversed().join(', '), count: number(most) }) : ''],
+  [m.measure_injured(), total.injured, ''],
+  [m.measure_homes(), total.homes, ''],
+  [m.homes_light(), total.light, ''],
+];
+const wilayah = anchor(`https://wilayah.risanb.com/kode/${code}/`, name);
+const intro = isProvince(region)
+  ? m.region_intro_province({ link: wilayah, population: number(population) })
+  : m.region_intro({
+      link: wilayah,
+      province: anchor(localizeHref(`/daerah/${regions.find((other) => other.code === region.provinceCode).slug}/`, locale), province),
+      population: number(population),
+    });
+const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
+---
+
+<Base title={m.region_title({ name })} description={lede} section="regions">
+  <h1 class="page-title">{m.region_title({ name })}</h1>
+  <p class="lede">{lede}</p>
+  <p class="muted small" set:html={intro} />
+  <p class="actions">
+    <a class="btn" href={localizeHref(`/?${mapQuery}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+    <a class="btn" href={`/api/regions/${code}.json`} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />JSON</a>
+  </p>
+  {fixes.map(({ title, changes, reason, url }) => (
+    <p class="notice">
+      <span>
+        <strong>{title}</strong>{' '}{changes.join(' ')}{' '}{reason}{' '}
+        {url && <a href={url} rel="noopener">{m.report()}</a>}
+      </span>
+    </p>
+  ))}
+  <dl class="figures">
+    {figures.map(([label, value, note]) => (
+      <div>
+        <dt>{label}</dt>
+        <dd>{number(value)}{note && <small>{note}</small>}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <h2>{m.history_title()}</h2>
+  <div class="table-scroll">
+    <table class="tbl history">
+      <thead>
+        <tr>
+          <th scope="col">{m.year()}</th>
+          <th scope="col">{m.measure_victims()}</th>
+          <th scope="col">{m.measure_homes()}</th>
+          <th scope="col" class="num">{m.homes_light()}</th>
+          <th scope="col" class="num">{m.measure_injured()}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {history.map((item) => (
+          <tr>
+            <th scope="row">
+              {item.year}
+              {item.events.map((event) => <a class="event" href={event.url} rel="noopener">{event.name[locale]}</a>)}
+            </th>
+            <td class="track">{number(item.victims)}<span class="bar" aria-hidden="true"><span style={width(item.victims, highest.victims)} /></span></td>
+            <td class="track">{number(item.homes)}<span class="bar" aria-hidden="true"><span style={width(item.homes, highest.homes)} /></span></td>
+            <td class="num tnum">{number(item.light)}</td>
+            <td class="num tnum">{number(item.injured)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small note" set:html={m.history_note({ link: anchor(localizeHref('/sources/', locale), m.sources_title()) })} />
+</Base>
+
+<style>
+  .lede {
+    margin: var(--s-3) 0;
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    overflow: hidden;
+    margin: var(--s-4) 0 0;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--rule);
+  }
+
+  .figures > div {
+    padding: 8px 12px;
+    background: var(--surface);
+  }
+
+  .figures dt {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+  }
+
+  .figures dd {
+    margin: 1px 0 0;
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-strong);
+  }
+
+  .figures small {
+    display: block;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-body);
+  }
+
+  .note {
+    max-width: 90ch;
+    margin: var(--s-3) 0;
+  }
+
+  .track {
+    width: 30%;
+  }
+
+  .event {
+    display: block;
+    font-weight: var(--fw-body);
+    font-size: var(--fs-xs);
+  }
+
+  .track .bar {
+    margin-top: var(--s-2);
+  }
+
+  @media (max-width: 899px) {
+    .figures {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* All columns fit on a phone. */
+  @media (max-width: 719px) {
+    .history th,
+    .history td {
+      padding: var(--s-3) var(--s-2) var(--s-3) var(--s-3);
+      white-space: normal;
+    }
+
+    .history thead th {
+      letter-spacing: 0;
+      text-transform: none;
+    }
+  }
+</style>

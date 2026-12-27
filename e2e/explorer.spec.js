@@ -1,0 +1,109 @@
+import { doorJson, totalOf } from '../src/lib/api.js';
+import { numbersOf, regions } from '../src/lib/data.js';
+import { formatNumber } from '../src/lib/format.js';
+import { expect, PHONE, test } from './fixtures.js';
+
+// Before the scripts start, a choice does nothing.
+async function open(page, path) {
+  await page.goto(path);
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+}
+
+test('the list ranks the regions, and a search finds one', async ({ page }) => {
+  await open(page, '/');
+
+  const rows = page.locator('.region-list > li');
+
+  await expect(rows).toHaveCount(514);
+  await expect(rows.first()).toContainText('Kota Palu');
+  await expect(rows.first()).toContainText(formatNumber(totalOf('72.71').victims, 'id'));
+  await page.getByRole('searchbox').fill('cianjur');
+  await expect(rows).toHaveCount(1);
+  await rows.getByRole('button').click();
+  await expect(page).toHaveURL(/daerah=32\.03/);
+  await page.getByRole('link', { name: 'Rincian Kab. Cianjur' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bencana di Kab. Cianjur');
+  await expect(page.getByRole('link', { name: 'Gempa Cianjur' })).toBeVisible();
+  await page.getByRole('link', { name: 'EN', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Disasters in Kab. Cianjur');
+});
+
+test('a year, a measure and a level are in the address', async ({ page }) => {
+  await open(page, '/');
+  await page.getByLabel('Tahun').selectOption('2021');
+  await page.getByRole('button', { name: 'Rumah rusak' }).click();
+  await page.getByRole('button', { name: 'Provinsi', exact: true }).click();
+  await expect(page).toHaveURL('/?tahun=2021&lihat=homes&tingkat=provinsi');
+  await expect(page.locator('.map-legend')).toContainText('Rumah rusak berat dan sedang, 2021');
+  await expect(page.locator('.region-list > li')).toHaveCount(38);
+  await expect(page.locator('.region-list > li').first()).toContainText('Nusa Tenggara Timur');
+});
+
+test('a link opens the same view', async ({ page }) => {
+  await open(page, '/en/?tahun=2018&tingkat=provinsi&daerah=52');
+  await expect(page.locator('.map-legend')).toContainText('People dead and missing, 2018');
+  await expect(page.locator('.is-selected')).toContainText(formatNumber(numbersOf('52', 2018).victims, 'en'));
+});
+
+test('a corrected number says so, in the list and on the page', async ({ page }) => {
+  await open(page, '/?tahun=2016&daerah=33.06');
+  await expect(page.locator('.is-selected')).toContainText('dikoreksi: 2016');
+  await expect(page.locator('.is-selected .food-price')).toHaveText('50');
+  await page.getByLabel('Tahun').selectOption('2015');
+  await expect(page.locator('.is-selected')).not.toContainText('dikoreksi');
+
+  await open(page, '/daerah/kab-purworejo/');
+  await expect(page.locator('.notice')).toContainText('Meninggal dan hilang: BNPB 110, kami 50.');
+  await expect(page.locator('.figures')).toContainText('(2016)');
+  await expect(page.getByRole('row', { name: /^2016/ })).toContainText('50');
+
+  await open(page, '/en/daerah/kota-semarang/');
+  await expect(page.locator('.figures')).toContainText('Most: 6 (2017, 2022)');
+});
+
+test('the chosen region stays in view when its rank changes', async ({ page }) => {
+  await open(page, '/?daerah=72.71');
+  await page.getByLabel('Tahun').selectOption('2023');
+  await expect(page.locator('.is-selected')).toContainText('Kota Palu');
+  await expect(page.locator('.is-selected')).toBeInViewport();
+});
+
+test('borders that do not load can be tried again', async ({ page }) => {
+  const borders = /regencies.*json/;
+
+  await page.route(borders, (route) => route.fulfill({ status: 500 }));
+  await open(page, '/');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.locator('.region-list > li')).toHaveCount(514);
+  await page.unroute(borders);
+  await page.getByRole('button', { name: 'Coba lagi' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('the card on Wilayah ID has the numbers of the page it opens', async ({ page, request }) => {
+  const region = regions.find(({ slug }) => slug === 'kab-garut');
+  const card = await (await request.get(`/api/wilayah/${region.code}.json`)).json();
+
+  expect(card).toEqual(doorJson(region));
+  await page.goto(new URL(card.url.id).pathname);
+
+  for (const { label, value } of card.figures) {
+    await expect(page.locator('.figures > div', { hasText: label.id })).toContainText(value.id);
+  }
+});
+
+test('nothing is wider than a phone', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+
+  for (const path of [
+    '/',
+    '/daerah/',
+    '/daerah/kab-kep-siau-tagulandang-biaro/',
+    '/daerah/kab-pacitan/',
+    '/en/sources/',
+    '/download/',
+  ]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(PHONE.width);
+  }
+});
