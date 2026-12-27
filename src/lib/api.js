@@ -1,6 +1,7 @@
 // The JSON files, at build time.
 import {
   correctionsIn,
+  doubtsIn,
   FIRST_YEAR,
   isProvince,
   LAST_HOMES_YEAR,
@@ -24,6 +25,7 @@ function yearOf({ code }, year) {
     victims,
     homes,
     corrected: correctionsIn(code).some((item) => item.year === year),
+    doubtful: doubtsIn(code).some((item) => item.year === year),
   };
 }
 

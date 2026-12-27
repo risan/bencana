@@ -3,17 +3,34 @@
 import { keyOf } from './parse.js';
 
 const FIRST = 5;
-const KINDS = 9;
-const numbersIn = (row) =>
-  Array.from({ length: KINDS }, (_, index) => {
-    const text = row[FIRST + index] || '0';
+const HEADINGS = [
+  'No',
+  'Kode Wilayah Kabupaten / Kota',
+  'Nama Kabupaten/Kota',
+  'Latitude',
+  'Longitude',
+  'BANJIR',
+  'CUACA EKSTREM',
+  'ERUPSI GUNUNG API',
+  'GELOMBANG PASANG DAN ABRASI',
+  'GEMPABUMI',
+  'KEBAKARAN HUTAN DAN LAHAN',
+  'KEKERINGAN',
+  'TANAH LONGSOR',
+  'TSUNAMI',
+];
 
-    if (!/^\d+$/.test(text)) {
-      throw new Error(`Not a number: "${text}"`);
-    }
+function numbersIn(row) {
+  const texts = HEADINGS.slice(FIRST).map((_, index) => row[FIRST + index] ?? '');
+  const wrong = texts.find((text) => !/^\d+$/.test(text)) ?? row.slice(HEADINGS.length).find(Boolean);
 
-    return Number(text);
-  });
+  if (wrong !== undefined) {
+    throw new Error(`Not a number, or too many: "${wrong}"`);
+  }
+
+  return texts.map(Number);
+}
+
 const sum = (numbers) => numbers.reduce((total, number) => total + number, 0);
 
 // Returns the number of each region by its code, all kinds of disaster together.
@@ -24,18 +41,18 @@ export function parseMeasure(rows, { title, year, names }) {
 
   const headings = rows.findIndex((row) => row[0] === 'No');
 
-  if (rows[headings]?.[FIRST] !== 'BANJIR' || rows[headings][FIRST + KINDS - 1] !== 'TSUNAMI') {
+  if (String(rows[headings]?.filter(Boolean)) !== String(HEADINGS)) {
     throw new Error(`Other columns: ${rows[headings]}`);
   }
 
   const found = new Map();
-  const totals = Array(KINDS).fill(0);
+  const totals = HEADINGS.slice(FIRST).map(() => 0);
   let national = null;
 
   for (const row of rows.slice(headings + 1).filter((cells) => cells.some(Boolean))) {
     const numbers = numbersIn(row);
 
-    if (row.includes('INDONESIA')) {
+    if (row.includes('INDONESIA') && !national) {
       national = numbers;
       continue;
     }

@@ -8,7 +8,7 @@ import { useUrlState } from '../lib/use-url-state.js';
 import SegFilter from './SegFilter.vue';
 import '../styles/explorer.css';
 
-const { regions, years, lastHomesYear, numbers, corrections, labels } = defineProps({
+const { regions, years, lastHomesYear, numbers, corrections, doubts, labels } = defineProps({
   // { code, name, province, href }
   regions: { type: Array, required: true },
   // Newest first.
@@ -19,6 +19,8 @@ const { regions, years, lastHomesYear, numbers, corrections, labels } = definePr
   numbers: { type: Object, required: true },
   // The numbers that are not those of the source: { code, year, fields }.
   corrections: { type: Array, required: true },
+  // The numbers of injured that may be wrong: { code, year }.
+  doubts: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
 
@@ -50,7 +52,7 @@ const shownYears = computed(() => years.filter((item) => measure.value !== 'home
 const period = computed(() => (year.value === ALL_YEARS ? `${years.at(-1)}–${shownYears.value[0]}` : year.value));
 const failed = computed(() => !borders.value[level.value] && failures.value.includes(level.value));
 
-const inPeriod = (of) => (year.value === ALL_YEARS ? shownYears.value.includes(of) : String(of) === year.value);
+const inPeriod = (of) => year.value === ALL_YEARS || String(of) === year.value;
 const hasHomes = computed(() => year.value === ALL_YEARS || Number(year.value) <= lastHomesYear);
 
 function factsOf(code) {
@@ -63,10 +65,10 @@ function factsOf(code) {
 
 // The homes of all years end before the victims.
 const factLabel = (field) =>
-  field === 'homes' && year.value === ALL_YEARS && shownYears.value[0] > lastHomesYear
-    ? `${labels.facts.homes}, ${years.at(-1)}–${lastHomesYear}`
+  year.value === ALL_YEARS
+    ? `${labels.facts[field]}, ${years.at(-1)}–${field === 'homes' ? lastHomesYear : years[0]}`
     : labels.facts[field];
-
+const isDoubtful = (code) => doubts.some((item) => item.code.startsWith(code) && inPeriod(item.year));
 const correctedOf = (code) =>
   corrections
     .filter((item) => item.code.startsWith(code) && item.fields.includes(measure.value) && inPeriod(item.year))
@@ -270,7 +272,10 @@ onMounted(loadBorders);
             <dl>
               <div v-for="(_, field) in labels.facts" :key="field">
                 <dt>{{ factLabel(field) }}</dt>
-                <dd>{{ format(region.facts[field]) }}</dd>
+                <dd>
+                  {{ format(region.facts[field]) }}
+                  <small v-if="field === 'injured' && isDoubtful(region.code)">{{ labels.doubtful }}</small>
+                </dd>
               </div>
             </dl>
             <a class="btn" :href="region.href">{{ labels.open }} {{ region.name }}</a>

@@ -56,7 +56,16 @@ test('the card on Wilayah ID has ready texts', () => {
   const card = doorJson(of('kab-cianjur'));
 
   assert.equal(card.url.en, 'https://bencana.risanb.com/en/daerah/kab-cianjur/');
-  assert.equal(card.figures.length, 2);
+  assert.deepEqual(card.note, { id: 'Bencana 2013–2024', en: 'Disasters 2013–2024' });
+  assert.deepEqual(
+    card.figures.map(({ label }) => label),
+    [
+      { id: 'Meninggal dan hilang', en: 'Dead and missing' },
+      { id: 'Rumah rusak, 2013–2023', en: 'Damaged homes, 2013–2023' },
+    ],
+  );
+  // As on the site before 2024 was added.
+  assert.equal(card.figures[1].value.id, '31.289');
   assert.equal(card.figures[0].value.id, new Intl.NumberFormat('id-ID').format(totalOf(card.code).victims));
 });
 
@@ -165,6 +174,10 @@ test('the homes of 2024 are apart, because BNPB does not split them', () => {
 });
 
 test('a doubtful number is the one of BNPB', () => {
+  assert.equal(yearJson(2024).provinces['32'].doubtful, true);
+  assert.equal(yearJson(2024).regencies['32.02'].doubtful, true);
+  assert.equal(yearJson(2023).provinces['32'].doubtful, false);
+
   for (const { code, year, reason } of doubts) {
     const { injured } = recordsIn(code, year);
 

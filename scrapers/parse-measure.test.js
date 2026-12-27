@@ -16,9 +16,12 @@ const row = (number, name, ...first) => [
   ...first,
   ...Array(9 - first.length).fill('0'),
 ];
-const HEADINGS = ['No', 'Kode', 'Nama', 'Latitude', 'Longitude', 'BANJIR', ...Array(7).fill('LAIN'), 'TSUNAMI'];
-const parse = (rows, title = 'Rumah Rusak') =>
-  parseMeasure([['Jumlah Rumah Rusak Akibat Bencana Menurut Kabupaten Tahun 2024'], HEADINGS, ...rows], {
+const HEADINGS =
+  'No,Kode Wilayah Kabupaten / Kota,Nama Kabupaten/Kota,Latitude,Longitude,BANJIR,CUACA EKSTREM,ERUPSI GUNUNG API,GELOMBANG PASANG DAN ABRASI,GEMPABUMI,KEBAKARAN HUTAN DAN LAHAN,KEKERINGAN,TANAH LONGSOR,TSUNAMI'.split(
+    ',',
+  );
+const parse = (rows, title = 'Rumah Rusak', headings = HEADINGS) =>
+  parseMeasure([['Jumlah Rumah Rusak Akibat Bencana Menurut Kabupaten Tahun 2024'], headings, ...rows], {
     title,
     year: '2024',
     names,
@@ -45,4 +48,9 @@ test('a file that is not as expected stops the build', () => {
   assert.throws(() => parse([row('1102', 'ACEH SELATAN'), total]), /Not a new region/);
   assert.throws(() => parse([first, first, total]), /Not a new region/);
   assert.throws(() => parse([row('1101', 'ACEH SELATAN', '1.5'), total]), /Not a number/);
+  assert.throws(() => parse([first, second, total, total]), /Not a new region/);
+  assert.throws(() => parse([[...first, '4'], second, total]), /too many/);
+  assert.throws(() => parse([row('1101', 'ACEH SELATAN', ''), total]), /Not a number/);
+  assert.throws(() => parse([first, second, total], 'Rumah Rusak', [...HEADINGS, 'LAIN']), /Other columns/);
+  assert.throws(() => parse([first, second, total], 'Rumah Rusak', HEADINGS.with(7, 'LAIN')), /Other columns/);
 });

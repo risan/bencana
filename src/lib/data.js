@@ -117,7 +117,7 @@ export function numbersOf(code, year) {
   };
 }
 
-// Numbers of BNPB that look wrong, without another number to put in their place.
+// Numbers of injured people that look wrong, without another number to put in their place.
 export const doubts = read('doubts.csv').map(({ code, year, id, en }) => ({
   code,
   year: Number(year),

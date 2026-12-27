@@ -105,7 +105,7 @@
   "source_count_title": "Why there is no number of events",
   "source_count": "The number of disasters cannot be compared between regions or years. BNPB changed how it records them in 2024. Local governments also count in another way: Kabupaten Sukabumi recorded 1,488 events in 2024 ({link}), and BNPB recorded 37.",
   "source_checks_title": "Checks",
-  "source_checks": "In every file, we check the title, the year, the names of the columns and the names of the regions. All cities and regencies together must be equal to the total of their province. The region codes in the older files are those of the statistics office, and today the same code often belongs to another region. So we match the regions by their names.",
+  "source_checks": "In every file, we check the title, the year, the names of the columns and the names of the regions. For 2013–2023, all cities and regencies together must be equal to the total of their province. The region codes in the older files are those of the statistics office, and today the same code often belongs to another region. So we match the regions by their names.",
   "source_compared": "We also compare the national totals of the original files. For 2013–2017, 2019 and 2022, the dead, missing and injured are exactly the same as in {un}. For 2016–2020, the victims, the injured and the damaged homes are exactly the same as the numbers of BNPB in {antara}. For 2023, they are exactly the same as in {yearbook}.",
   "yearbook_link": "the yearbook of BNPB",
   "source_regions_title": "Regions",
@@ -119,7 +119,7 @@
   "correction_change": "{field}: BNPB {before}, we {after}.",
   "csv_corrections": "The numbers of BNPB that we corrected, and why",
   "download_raw": "The CSV file of each year has the original numbers of BNPB, without our corrections. Those are in corrections.csv. For 2023, every row of BNPB has 0 flooded homes (homes_flooded). That 0 does not mean that no home was flooded.",
-  "json_fields": "Every region has the original numbers of BNPB, and then victims (dead and missing) and homes (heavy and medium damage) as on this site. When corrected is true, those two have our corrections. Do not add up provinces and regencies: a province already has its cities and regencies. A region that is not in the BNPB file of a year has zeros in the JSON. The value null means that BNPB does not give that number.",
+  "json_fields": "Every region has the original numbers of BNPB, and then victims (dead and missing) and homes (heavy and medium damage) as on this site. When corrected is true, those two have our corrections. Do not add up provinces and regencies: a province already has its cities and regencies. A region that is not in the BNPB file of a year has zeros in the JSON. The value null means that BNPB does not give that number. When doubtful is true, a number of BNPB may be wrong; see doubts.csv.",
   "source_fixes_title": "Numbers that we corrected",
   "source_fixes": "BNPB sometimes recorded one disaster twice, such as once as a flood and once as a landslide. We looked for these in {link}, which has the data of BNPB for each disaster until 2019. We checked regions with two entries within four days, each with at least 3 victims and almost the same number. We count such a disaster once. We corrected two other numbers because they do not fit the news reports or the number of people affected. The totals of provinces and the country use these corrections, so they are a little different from those of BNPB.",
   "source_fixes_late": "For 2020 and later, we found no data per disaster that a program may download. For those years, we only compared some of the highest numbers of victims with news reports, so some disasters may still be counted twice.",
@@ -143,11 +143,13 @@
     }
   ],
   "period": "{start}–{end}",
-  "homes_unsplit": "{count}, with light damage",
+  "homes_unsplit": "{count} in total, including light damage",
   "doubt_title": "A doubtful number of injured in {name}, {year}.",
   "source_homes_unsplit": "For 2024, BNPB gives only one number for all damaged homes, with light damage in it. That number is on the page of every region, but not on the map and not in the totals.",
   "source_compared_2024": "For 2024, the number of dead (540) is exactly the same as in {un}. There, 65 are missing and 11,557 injured, a little more than in the files of BNPB (63 and 11,531). BNPB also has files per province. Their sums fit, except for 50 homes, 2,693 affected and 65 displaced people that move between Jakarta and Jawa Barat. We use the numbers per city and regency.",
   "source_doubts_title": "Numbers that we doubt",
   "csv_doubts": "Numbers of BNPB that look wrong, but that we did not change",
-  "download_2024": "For 2024, the columns for heavy, medium and light damage, flooded homes and public_buildings are empty, because BNPB does not give these numbers or counts something else. The column homes_damaged has all damaged homes. Files with numbers of 2024 have the ODbL licence."
+  "download_2024": "For 2024, the columns for heavy, medium and light damage, flooded homes and public_buildings are empty, because BNPB does not give these numbers or counts something else. The column homes_damaged has all damaged homes. Files with numbers of 2024 have the ODbL licence.",
+  "doubtful": "may be wrong",
+  "source_checks_2024": "For 2024, all cities and regencies together must be equal to the national total, for every kind of disaster."
 }
