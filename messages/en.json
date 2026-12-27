@@ -64,7 +64,7 @@
   "regions_title": "Disasters in all regions",
   "regions_lede": "Choose a province, city or regency to see its victims and damaged homes in every year.",
   "region_title": "Disasters in {name}",
-  "region_lede": "In {start}–{end}, BNPB recorded {victims} people dead or missing and {homes} homes with heavy or medium damage from disasters in {name}.",
+  "region_lede": "In {start}–{end}, disasters in {name} left {victims} people dead or missing and {homes} homes with heavy or medium damage, by the data of BNPB.",
   "region_intro_province": "{link} has {population} people. Its numbers are the sum of all its cities and regencies.",
   "worst_year": "Most: {count} ({year})",
   "history_title": "Year by year",
@@ -104,5 +104,6 @@
   "json_fields": "Every region has the original numbers of BNPB, and then victims (dead and missing) and homes (heavy and medium damage) as on this site. When corrected is true, those two have our corrections. Do not add up provinces and regencies: a province already has its cities and regencies.",
   "source_fixes_title": "Numbers that we corrected",
   "source_fixes": "BNPB sometimes recorded one disaster twice, such as once as a flood and once as a landslide. We looked for these in {link}, which has the data of BNPB for each disaster until 2019. We checked regions with two entries within four days, each with at least 3 victims and almost the same number. We count such a disaster once. We corrected two other numbers because they do not fit the news reports or the number of people affected. The totals of provinces and the country use these corrections, so they are a little different from those of BNPB.",
-  "source_fixes_late": "For 2020 and later, we found no data per disaster that a program may download. For those years, we only compared some of the highest numbers of victims with news reports, so some disasters may still be counted twice."
+  "source_fixes_late": "For 2020 and later, we found no data per disaster that a program may download. For those years, we only compared some of the highest numbers of victims with news reports, so some disasters may still be counted twice.",
+  "region_lede_corrected": "In {start}–{end}, disasters in {name} left {victims} people dead or missing and {homes} homes with heavy or medium damage, by the data of BNPB with our corrections."
 }
