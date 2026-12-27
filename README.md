@@ -1,6 +1,6 @@
 # Bencana
 
-Deaths and damaged homes from disasters in every province, city and regency of Indonesia, 2013–2023. The numbers come
+[bencana.risanb.com](https://bencana.risanb.com): deaths and damaged homes from disasters in every province, city and regency of Indonesia, 2013–2023. The numbers come
 from BNPB, the national disaster agency. A sister site of [Wilayah ID](https://wilayah.risanb.com/).
 
 ## Data
