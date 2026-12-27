@@ -60,7 +60,8 @@ function adapt(layer, theme, locale) {
 // Without the base map, the shapes still work.
 async function loadStyle(theme, locale) {
   try {
-    const response = await fetch(BASE_STYLES[theme], { signal: AbortSignal.timeout(BASE_STYLE_TIMEOUT) });
+    // iOS 15 has no AbortSignal.timeout.
+    const response = await fetch(BASE_STYLES[theme], { signal: AbortSignal.timeout?.(BASE_STYLE_TIMEOUT) });
 
     if (!response.ok) {
       throw new Error(`Base map: ${response.status}`);
@@ -257,7 +258,7 @@ export async function createMap(container, { theme, labels, onHover, onPick }) {
       return Math.hypot(x - point.x, y - point.y);
     };
 
-    return features.toSorted((a, b) => distance(a) - distance(b))[0].properties.code;
+    return features.sort((a, b) => distance(a) - distance(b))[0].properties.code;
   }
 
   function codeAt(point) {
