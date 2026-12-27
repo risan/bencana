@@ -3,7 +3,18 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { doorJson, regionJson, totalOf, yearJson } from './api.js';
 import { parseCsv } from './csv.js';
-import { corrections, events, eventsOf, isProvince, numbersOf, recordsIn, regions, years } from './data.js';
+import {
+  corrections,
+  doubts,
+  events,
+  eventsOf,
+  isProvince,
+  LAST_HOMES_YEAR,
+  numbersOf,
+  recordsIn,
+  regions,
+  years,
+} from './data.js';
 import { FIELDS } from './disasters.js';
 
 const of = (slug) => regions.find((region) => region.slug === slug);
@@ -45,7 +56,16 @@ test('the card on Wilayah ID has ready texts', () => {
   const card = doorJson(of('kab-cianjur'));
 
   assert.equal(card.url.en, 'https://bencana.risanb.com/en/daerah/kab-cianjur/');
-  assert.equal(card.figures.length, 2);
+  assert.deepEqual(card.note, { id: 'Bencana 2013–2024', en: 'Disasters 2013–2024' });
+  assert.deepEqual(
+    card.figures.map(({ label }) => label),
+    [
+      { id: 'Meninggal dan hilang', en: 'Dead and missing' },
+      { id: 'Rumah rusak, 2013–2023', en: 'Damaged homes, 2013–2023' },
+    ],
+  );
+  // As on the site before 2024 was added.
+  assert.equal(card.figures[1].value.id, '31.289');
   assert.equal(card.figures[0].value.id, new Intl.NumberFormat('id-ID').format(totalOf(card.code).victims));
 });
 
@@ -62,6 +82,7 @@ const PEOPLE = {
   2021: [728, 87, 14915], // the sum of 815 dead and missing
   2022: [858, 37, 8733],
   2023: [275, 33, 5795], // the yearbook of BNPB
+  2024: [540, 63, 11531], // the dead as in Indonesia's report to the United Nations; that has 65 and 11557
 };
 const totalIn = (list, field) =>
   list.reduce(
@@ -97,10 +118,15 @@ test('every row is a known region with good numbers, once', () => {
     const rows = parseCsv(readFileSync(`data/disasters/${year}.csv`, 'utf8'));
 
     assert.equal(new Set(rows.map(({ code }) => code)).size, rows.length);
-    assert.deepEqual(Object.keys(rows[0]), ['code', ...FIELDS]);
+    const isSplit = year < 2024;
+    const empty = isSplit ? [] : FIELDS.filter((field) => field.startsWith('homes_') || field === 'public_buildings');
+
+    assert.deepEqual(Object.keys(rows[0]), ['code', ...FIELDS, ...(isSplit ? [] : ['homes_damaged'])]);
     assert.ok(
       rows.every(
-        ({ code, ...numbers }) => codes.has(code) && Object.values(numbers).every((text) => /^\d+$/.test(text)),
+        ({ code, ...numbers }) =>
+          codes.has(code) &&
+          Object.entries(numbers).every(([field, text]) => (empty.includes(field) ? text === '' : /^\d+$/.test(text))),
       ),
     );
   }
@@ -128,4 +154,33 @@ test('a correction lowers the number of BNPB, for the region and its province', 
   assert.equal(regionJson(of('jawa-timur')).years[2017].victims, numbersOf('35', 2017).victims);
   assert.equal(regionJson(of('jawa-timur')).years[2017].corrected, true);
   assert.equal(yearJson(2017).provinces['35'].dead, raw.dead);
+});
+
+test('the homes of 2024 are apart, because BNPB does not split them', () => {
+  assert.equal(LAST_HOMES_YEAR, 2023);
+  assert.equal(totalIn([2024], 'homes_damaged'), 80304);
+
+  // Kota Metro has no row in 2024.
+  for (const { code } of [of('jawa-barat'), of('kab-sukabumi'), of('kota-metro')]) {
+    const { homes, light } = numbersOf(code, 2024);
+    const until2023 = years.filter((year) => year < 2024).reduce((sum, year) => sum + numbersOf(code, year).homes, 0);
+
+    assert.deepEqual([homes, light, recordsIn(code, 2024).homes_heavy], [null, null, null]);
+    assert.equal(totalOf(code).homes, until2023);
+  }
+
+  assert.equal(yearJson(2024).regencies['13.01'].homes_damaged, 10181);
+  assert.equal(yearJson(2024).regencies['13.01'].homes, null);
+});
+
+test('a doubtful number is the one of BNPB', () => {
+  assert.equal(yearJson(2024).provinces['32'].doubtful, true);
+  assert.equal(yearJson(2024).regencies['32.02'].doubtful, true);
+  assert.equal(yearJson(2023).provinces['32'].doubtful, false);
+
+  for (const { code, year, reason } of doubts) {
+    const { injured } = recordsIn(code, year);
+
+    assert.ok(['id', 'en'].every((locale) => reason[locale].includes(new Intl.NumberFormat(locale).format(injured))));
+  }
 });

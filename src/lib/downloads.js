@@ -4,7 +4,7 @@ import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { DATA_DIR, years } from './data.js';
 
-export const FILES = ['regions', 'events', 'corrections', ...years.map(String)];
+export const FILES = ['regions', 'events', 'corrections', 'doubts', ...years.map(String)];
 
 export const csvOf = (name) =>
   readFileSync(path.join(DATA_DIR, /^\d+$/.test(name) ? `disasters/${name}.csv` : `${name}.csv`), 'utf8');

@@ -1,6 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { corrections, FIRST_YEAR, LAST_YEAR, regions } from '../../../lib/data.js';
+import { corrections, doubts, FIRST_YEAR, LAST_YEAR, regions } from '../../../lib/data.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import * as m from '../../../paraglide/messages.js';
 
@@ -9,6 +9,8 @@ export const getStaticPaths = () => localePaths();
 const locale = Astro.currentLocale ?? 'id';
 const period = { start: FIRST_YEAR, end: LAST_YEAR };
 const catalogue = anchor('https://data.bnpb.go.id/dataset/jumlah-kejadian-dan-dampak-bencana-tahun-2023', 'data.bnpb.go.id');
+const newer = anchor('https://data.bnpb.go.id/dataset/36d9a6b5-9755-4515-8f8d-16e29843abc4', '2024');
+const odbl = anchor('https://opendatacommons.org/licenses/odbl/1-0/', 'ODbL');
 const licence = anchor('https://creativecommons.org/licenses/by/4.0/', 'CC BY');
 const yearbook = anchor('https://www.bnpb.go.id/storage/app/media/Buletin%20Info%20Bencana/Buku%20Data%20Bencana/Buku%20Data%20Bencana%20Indonesia%202023_compressed.pdf', m.yearbook_link());
 const sukabumi = anchor('https://megapolitan.antaranews.com/berita/332666/sepanjang-2024-terjadi-1488-kejadian-bencana-di-sukabumi', 'Antara');
@@ -16,7 +18,7 @@ const wilayah = anchor('https://wilayah.risanb.com/', 'Wilayah ID');
 const un = anchor('https://unstats.un.org/sdgapi/v1/sdg/Series/Data?seriesCode=VC_DSR_MORT&areaCode=360&pageSize=100', m.un_link());
 const antara = anchor('https://www.antaranews.com/berita/2457653/', 'Antara');
 const desinventar = anchor('https://www.desinventar.net/', 'DesInventar');
-const fixes = corrections.map((item) => ({ ...item, ...regions.find(({ code }) => code === item.code) }));
+const withRegion = (item) => ({ ...item, ...regions.find(({ code }) => code === item.code) });
 const bnpb = anchor('https://bnpb.go.id/', 'bnpb.go.id');
 ---
 
@@ -25,29 +27,38 @@ const bnpb = anchor('https://bnpb.go.id/', 'bnpb.go.id');
   <p class="lede">{m.sources_lede()}</p>
   <div class="prose">
     <h2>{m.source_data_title()}</h2>
-    <p set:html={m.source_data({ link: catalogue, licence, ...period })} />
+    <p set:html={m.source_data({ link: catalogue, newer, licence, odbl, ...period })} />
     <p>{m.source_newer({ next: LAST_YEAR + 1 })}</p>
     <p set:html={m.source_now({ link: bnpb })} />
     <h2>{m.source_meaning_title()}</h2>
     <p>{m.source_victims()}</p>
     <p>{m.source_injured()}</p>
     <p>{m.source_homes()}</p>
+    <p>{m.source_homes_unsplit()}</p>
     <p>{m.source_zero()}</p>
     <h2 id="kejadian">{m.source_count_title()}</h2>
     <p set:html={m.source_count({ link: sukabumi })} />
     <h2>{m.source_checks_title()}</h2>
     <p>{m.source_checks()}</p>
+    <p>{m.source_checks_2024()}</p>
     <p set:html={m.source_compared({ yearbook, un, antara })} />
+    <p set:html={m.source_compared_2024({ un })} />
     <p>{m.source_same()}</p>
     <h2 id="koreksi">{m.source_fixes_title()}</h2>
     <p set:html={m.source_fixes({ link: desinventar })} />
     <p>{m.source_fixes_late()}</p>
     <ul>
-      {fixes.map((item) => (
+      {corrections.map(withRegion).map((item) => (
         <li>
           <a href={localizeHref(`/daerah/${item.slug}/`, locale)}>{item.name}</a>, {item.year}: {item.reason[locale]}{' '}
           {item.url && <a href={item.url} rel="noopener">{m.report()}</a>}
         </li>
+      ))}
+    </ul>
+    <h2 id="ragu">{m.source_doubts_title()}</h2>
+    <ul>
+      {doubts.map(withRegion).map((item) => (
+        <li><a href={localizeHref(`/daerah/${item.slug}/`, locale)}>{item.name}</a>, {item.year}: {item.reason[locale]}</li>
       ))}
     </ul>
     <h2>{m.source_regions_title()}</h2>

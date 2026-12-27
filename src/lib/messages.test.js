@@ -59,8 +59,8 @@ test('both languages use the same placeholders', () => {
 
 test('English writes one home, and more homes', () => {
   const ledeOf = (homes) =>
-    m.region_lede({ start: 2013, end: 2023, name: 'Sabang', victims: '1', homes }, { locale: 'en' });
+    m.region_lede({ start: 2013, end: 2024, homes_end: 2023, name: 'Sabang', victims: '1', homes }, { locale: 'en' });
 
-  assert.match(ledeOf('1'), / 1 dead or missing and 1 home with /);
-  assert.match(ledeOf('1,001'), / and 1,001 homes with /);
+  assert.match(ledeOf('1'), / 1 dead or missing\. .* 1 home had /);
+  assert.match(ledeOf('1,001'), / 1,001 homes had /);
 });

@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { parseCsv } from './csv.js';
-import { FIELDS, sumOf } from './disasters.js';
+import { sumOf } from './disasters.js';
 
 export const DATA_DIR = path.resolve('data');
 const read = (file) => parseCsv(readFileSync(path.join(DATA_DIR, file), 'utf8'));
@@ -29,8 +29,6 @@ export const years = readdirSync(path.join(DATA_DIR, 'disasters'))
 export const FIRST_YEAR = years[0];
 export const LAST_YEAR = years.at(-1);
 
-const zero = Object.fromEntries(FIELDS.map((field) => [field, 0]));
-
 // Where BNPB counted one disaster twice, or is wrong in another way: our own number of victims or homes, and why.
 export const corrections = read('corrections.csv').map(({ code, year, victims, homes, id, en, url }) => ({
   code,
@@ -53,14 +51,28 @@ const tables = new Map(
     new Map(
       read(`disasters/${year}.csv`).map(({ code, ...texts }) => [
         code,
-        Object.fromEntries(FIELDS.map((field) => [field, Number(texts[field])])),
+        Object.fromEntries(Object.entries(texts).map(([field, text]) => [field, text === '' ? null : Number(text)])),
       ]),
     ),
   ]),
 );
 
+const mapValues = (record, valueOf) =>
+  Object.fromEntries(Object.entries(record).map(([field, value]) => [field, valueOf(value, field)]));
+// Null is a number that BNPB does not give for that year.
+const zeros = new Map(
+  years.map((year) => [
+    year,
+    mapValues(tables.get(year).values().next().value, (value) => (value === null ? null : 0)),
+  ]),
+);
+
 // As in the files of BNPB. Zeros when they have no row for the region: nothing was recorded there in that year.
-export const recordsOf = (code, year) => tables.get(year).get(code) ?? zero;
+export const recordsOf = (code, year) => tables.get(year).get(code) ?? zeros.get(year);
+
+// Since 2024, BNPB does not say how heavy the damage to homes is, so those homes cannot be added to the others.
+const hasHomes = (year) => zeros.get(year).homes_heavy !== null;
+export const LAST_HOMES_YEAR = years.findLast(hasHomes);
 
 const citiesOf = Map.groupBy(
   regions.filter((region) => !isProvince(region)).map(({ code }) => code),
@@ -71,15 +83,19 @@ const citiesOf = Map.groupBy(
 export function recordsIn(code, year) {
   const records = (citiesOf.get(code) ?? [code]).map((city) => recordsOf(city, year));
 
-  return Object.fromEntries(FIELDS.map((field) => [field, records.reduce((sum, record) => sum + record[field], 0)]));
+  return mapValues(zeros.get(year), (zero, field) =>
+    zero === null ? null : records.reduce((sum, record) => sum + record[field], 0),
+  );
 }
 
-// What the site shows, with our corrections.
+// What the site shows, with our corrections. `homes` and `light` are null for a year without them.
 export function numbersOf(code, year) {
   const cities = citiesOf.get(code);
 
   if (cities) {
-    return sumOf(cities.map((city) => numbersOf(city, year)));
+    const sums = sumOf(cities.map((city) => numbersOf(city, year)));
+
+    return hasHomes(year) ? sums : { ...sums, homes: null, light: null };
   }
 
   const {
@@ -95,11 +111,19 @@ export function numbersOf(code, year) {
     victims: dead + missing,
     injured,
     // Without light damage, because that often includes homes that were only flooded.
-    homes: heavy + medium,
+    homes: hasHomes(year) ? heavy + medium : null,
     light,
     ...corrections.find((item) => item.code === code && item.year === year)?.counted,
   };
 }
+
+// Numbers of injured people that look wrong, without another number to put in their place.
+export const doubts = read('doubts.csv').map(({ code, year, id, en }) => ({
+  code,
+  year: Number(year),
+  reason: { id, en },
+}));
+export const doubtsIn = (code) => doubts.filter((item) => item.code === code || item.code.startsWith(`${code}.`));
 
 // The big disasters with a source for what happened, newest first.
 export const events = read('events.csv')

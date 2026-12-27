@@ -8,15 +8,19 @@ import { useUrlState } from '../lib/use-url-state.js';
 import SegFilter from './SegFilter.vue';
 import '../styles/explorer.css';
 
-const { regions, years, numbers, corrections, labels } = defineProps({
+const { regions, years, lastHomesYear, numbers, corrections, doubts, labels } = defineProps({
   // { code, name, province, href }
   regions: { type: Array, required: true },
   // Newest first.
   years: { type: Array, required: true },
+  // The years after it have no number of homes that can be compared.
+  lastHomesYear: { type: Number, required: true },
   // By region, a list for each year with something: [year, victims, injured, homes].
   numbers: { type: Object, required: true },
   // The numbers that are not those of the source: { code, year, fields }.
   corrections: { type: Array, required: true },
+  // The numbers of injured that may be wrong: { code, year }.
+  doubts: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
 
@@ -43,15 +47,28 @@ const { theme, noMap } = useMap({
 });
 const optionsOf = (names, texts) => names.map((value) => ({ value, label: texts[value] }));
 const limits = computed(() => MEASURES[measure.value].limits[level.value][year.value === ALL_YEARS ? 'all' : 'one']);
-const format = (value) => formatNumber(value, locale);
-const period = computed(() => (year.value === ALL_YEARS ? `${years.at(-1)}–${years[0]}` : year.value));
+const format = (value) => (value === null ? '–' : formatNumber(value, locale));
+const shownYears = computed(() => years.filter((item) => measure.value !== 'homes' || item <= lastHomesYear));
+const period = computed(() => (year.value === ALL_YEARS ? `${years.at(-1)}–${shownYears.value[0]}` : year.value));
 const failed = computed(() => !borders.value[level.value] && failures.value.includes(level.value));
 
 const inPeriod = (of) => year.value === ALL_YEARS || String(of) === year.value;
-const factsOf = (code) =>
-  sumOf(
+const hasHomes = computed(() => year.value === ALL_YEARS || Number(year.value) <= lastHomesYear);
+
+function factsOf(code) {
+  const facts = sumOf(
     numbers[code].filter(([of]) => inPeriod(of)).map(([, victims, injured, homes]) => ({ victims, injured, homes })),
   );
+
+  return hasHomes.value ? facts : { ...facts, homes: null };
+}
+
+// The homes of all years end before the victims.
+const factLabel = (field) =>
+  year.value === ALL_YEARS
+    ? `${labels.facts[field]}, ${years.at(-1)}–${field === 'homes' ? lastHomesYear : years[0]}`
+    : labels.facts[field];
+const isDoubtful = (code) => doubts.some((item) => item.code.startsWith(code) && inPeriod(item.year));
 const correctedOf = (code) =>
   corrections
     .filter((item) => item.code.startsWith(code) && item.fields.includes(measure.value) && inPeriod(item.year))
@@ -156,6 +173,11 @@ useUrlState({
   lihat: { state: measure, allowed: () => Object.keys(MEASURES), initial: () => 'victims' },
   daerah: { state: selected, allowed: inLevel, initial: () => '' },
 });
+watch([measure, year], () => {
+  if (year.value !== ALL_YEARS && !shownYears.value.includes(Number(year.value))) {
+    year.value = ALL_YEARS;
+  }
+});
 watch(level, () => {
   if (!inLevel().includes(selected.value)) {
     selected.value = '';
@@ -193,7 +215,7 @@ onMounted(loadBorders);
           >{{ labels.year }}
           <select v-model="year">
             <option :value="ALL_YEARS">{{ labels.allYears }}</option>
-            <option v-for="item in years" :key="item" :value="String(item)">{{ item }}</option>
+            <option v-for="item in shownYears" :key="item" :value="String(item)">{{ item }}</option>
           </select>
         </label>
       </div>
@@ -248,9 +270,12 @@ onMounted(loadBorders);
           </button>
           <div v-if="region.code === selected" class="region-facts">
             <dl>
-              <div v-for="(label, field) in labels.facts" :key="field">
-                <dt>{{ label }}</dt>
-                <dd>{{ format(region.facts[field]) }}</dd>
+              <div v-for="(_, field) in labels.facts" :key="field">
+                <dt>{{ factLabel(field) }}</dt>
+                <dd>
+                  {{ format(region.facts[field]) }}
+                  <small v-if="field === 'injured' && isDoubtful(region.code)">{{ labels.doubtful }}</small>
+                </dd>
               </div>
             </dl>
             <a class="btn" :href="region.href">{{ labels.open }} {{ region.name }}</a>
