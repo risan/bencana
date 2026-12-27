@@ -184,3 +184,9 @@ test('nothing is wider than a phone', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(PHONE.width);
   }
 });
+
+test('a base map that never answers does not keep the map empty', async ({ page }) => {
+  await page.route('https://tiles.openfreemap.org/**', () => {});
+  await page.goto('/');
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 8000 });
+});
