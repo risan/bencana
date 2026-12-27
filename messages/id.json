@@ -76,7 +76,7 @@
   "json_year": "Angka semua daerah dalam satu tahun",
   "sources_lede": "Dari mana angkanya, apa artinya, dan bagaimana kami memeriksanya.",
   "source_data_title": "Data",
-  "source_data": "Semua angka berasal dari Badan Nasional Penanggulangan Bencana (BNPB), lewat katalog data terbukanya: {link} dan {newer}. Lisensinya {licence} untuk 2013–2023, dan {odbl} untuk 2024. Berkas kami yang memuat angka 2024 juga memakai {odbl}. Datanya mencakup {start} sampai {end}.",
+  "source_data": "Semua angka berasal dari Badan Nasional Penanggulangan Bencana (BNPB), lewat katalog data terbukanya: {link} dan berkas {newer}. Lisensinya {licence} untuk 2013–2023, dan {odbl} untuk 2024. Berkas kami yang memuat angka 2024 juga memakai {odbl}. Datanya mencakup {start} sampai {end}.",
   "source_newer": "Tahun {next} dan sesudahnya belum ada di sini. Kami baru menambahkan sebuah tahun kalau angkanya sudah diperiksa.",
   "source_now": "Situs ini bukan untuk bencana yang sedang terjadi. Untuk itu, lihat {link}.",
   "source_meaning_title": "Arti angkanya",

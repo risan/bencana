@@ -94,7 +94,7 @@
   "json_year": "The numbers of all regions in one year",
   "sources_lede": "Where the numbers come from, what they mean, and how we check them.",
   "source_data_title": "Data",
-  "source_data": "All numbers come from the National Disaster Management Agency (BNPB), through its open data catalogue: {link} and {newer}. The licence is {licence} for 2013–2023, and {odbl} for 2024. Our files with numbers of 2024 have the {odbl} licence too. The data covers {start} to {end}.",
+  "source_data": "All numbers come from the National Disaster Management Agency (BNPB), through its open data catalogue: {link} and the files of {newer}. The licence is {licence} for 2013–2023, and {odbl} for 2024. Our files with numbers of 2024 have the {odbl} licence too. The data covers {start} to {end}.",
   "source_newer": "The years from {next} are not here yet. We add a year only after its numbers are checked.",
   "source_now": "This site is not for a disaster that is happening now. For that, see {link}.",
   "source_meaning_title": "What the numbers mean",
