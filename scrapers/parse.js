@@ -28,10 +28,10 @@ const OTHER_NAMES = {
   KEPULAUANSIAUTAGULANDANGBIARO: 'KEPSIAUTAGULANDANGBIARO',
 };
 
-function keyOf(name) {
+export function keyOf(name) {
   const key = name
     .toUpperCase()
-    .replace(/^KAB\. |ADM\. /g, '')
+    .replace(/^KAB\.? |ADM\. /g, '')
     .replaceAll(/[^A-Z]/g, '');
 
   return OTHER_NAMES[key] ?? key;

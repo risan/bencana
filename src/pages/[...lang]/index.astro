@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import DisasterExplorer from '../../components/DisasterExplorer.vue';
-import { corrections, FIRST_YEAR, isProvince, LAST_YEAR, numbersOf, regions, years } from '../../lib/data.js';
+import { corrections, FIRST_YEAR, isProvince, LAST_HOMES_YEAR, LAST_YEAR, numbersOf, regions, years } from '../../lib/data.js';
 import { anchor, localePaths, localizeHref } from '../../lib/i18n.js';
 import * as m from '../../paraglide/messages.js';
 
@@ -22,7 +22,7 @@ const measures = { victims: m.measure_victims(), homes: m.measure_homes() };
 const labels = {
   locale,
   title: m.home_title(),
-  lede: m.home_lede({ provinces, cities: regions.length - provinces, start: FIRST_YEAR, end: LAST_YEAR }),
+  lede: m.home_lede({ provinces, cities: regions.length - provinces, start: FIRST_YEAR, end: LAST_YEAR, homes_end: LAST_HOMES_YEAR }),
   measures,
   facts: { ...measures, injured: m.measure_injured() },
   measuresLabel: m.measures_label(),
@@ -60,6 +60,7 @@ const labels = {
       href: localizeHref(`/daerah/${region.slug}/`, locale),
     }))}
     years={years.toReversed()}
+    lastHomesYear={LAST_HOMES_YEAR}
     numbers={numbers}
     corrections={corrections.map(({ code, year, counted }) => ({ code, year, fields: Object.keys(counted) }))}
     labels={labels}

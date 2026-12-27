@@ -48,7 +48,7 @@
   "freshness": "Data {start}–{end}",
   "footer_disclaimer": "An independent site, not a site of the government or BNPB. Not for emergencies.",
   "home_title": "How bad were the disasters in your region?",
-  "home_lede": "Victims and damaged homes in {provinces} provinces and {cities} cities and regencies, {start}–{end}, from BNPB, the national disaster agency.",
+  "home_lede": "Victims in {start}–{end} and damaged homes in {start}–{homes_end}, in {provinces} provinces and {cities} cities and regencies, from BNPB, the national disaster agency.",
   "measure_victims": "Dead and missing",
   "measure_homes": "Damaged homes",
   "measure_injured": "Injured or ill",
@@ -58,7 +58,7 @@
   "total_victims": "{count} people in all of Indonesia, {period}.",
   "total_homes": "{count} homes with heavy or medium damage in all of Indonesia, {period}.",
   "explain_victims": "Often, one big disaster caused almost all the deaths in a region.",
-  "explain_homes": "Heavy and medium damage. Light damage is not in it, because it often includes homes that were only flooded.",
+  "explain_homes": "Heavy and medium damage. Light damage is not in it, because it often includes homes that were only flooded. The year 2024 is not here, because BNPB does not separate light damage.",
   "all_years": "All",
   "map_label": "Map of disasters",
   "regions_title": "Disasters in all regions",
@@ -69,6 +69,7 @@
       "declarations": [
         "input start",
         "input end",
+        "input homes_end",
         "input name",
         "input victims",
         "input homes"
@@ -77,8 +78,8 @@
         "homes"
       ],
       "match": {
-        "homes=1": "In {start}–{end}, disasters in {name} left {victims} dead or missing and {homes} home with heavy or medium damage, according to BNPB data.",
-        "homes=*": "In {start}–{end}, disasters in {name} left {victims} dead or missing and {homes} homes with heavy or medium damage, according to BNPB data."
+        "homes=1": "In {start}–{end}, disasters in {name} left {victims} dead or missing. In {start}–{homes_end}, {homes} home had heavy or medium damage. The source is BNPB data.",
+        "homes=*": "In {start}–{end}, disasters in {name} left {victims} dead or missing. In {start}–{homes_end}, {homes} homes had heavy or medium damage. The source is BNPB data."
       }
     }
   ],
@@ -93,7 +94,7 @@
   "json_year": "The numbers of all regions in one year",
   "sources_lede": "Where the numbers come from, what they mean, and how we check them.",
   "source_data_title": "Data",
-  "source_data": "All numbers come from the National Disaster Management Agency (BNPB), through its open data catalogue: {link}. The licence is {licence}. The data covers {start} to {end}.",
+  "source_data": "All numbers come from the National Disaster Management Agency (BNPB), through its open data catalogue: {link} and {newer}. The licence is {licence} for 2013–2023, and {odbl} for 2024. Our files with numbers of 2024 have the {odbl} licence too. The data covers {start} to {end}.",
   "source_newer": "The years from {next} are not here yet. We add a year only after its numbers are checked.",
   "source_now": "This site is not for a disaster that is happening now. For that, see {link}.",
   "source_meaning_title": "What the numbers mean",
@@ -118,7 +119,7 @@
   "correction_change": "{field}: BNPB {before}, we {after}.",
   "csv_corrections": "The numbers of BNPB that we corrected, and why",
   "download_raw": "The CSV file of each year has the original numbers of BNPB, without our corrections. Those are in corrections.csv. For 2023, every row of BNPB has 0 flooded homes (homes_flooded). That 0 does not mean that no home was flooded.",
-  "json_fields": "Every region has the original numbers of BNPB, and then victims (dead and missing) and homes (heavy and medium damage) as on this site. When corrected is true, those two have our corrections. Do not add up provinces and regencies: a province already has its cities and regencies. A region that is not in the BNPB file of a year has zeros in the JSON.",
+  "json_fields": "Every region has the original numbers of BNPB, and then victims (dead and missing) and homes (heavy and medium damage) as on this site. When corrected is true, those two have our corrections. Do not add up provinces and regencies: a province already has its cities and regencies. A region that is not in the BNPB file of a year has zeros in the JSON. The value null means that BNPB does not give that number.",
   "source_fixes_title": "Numbers that we corrected",
   "source_fixes": "BNPB sometimes recorded one disaster twice, such as once as a flood and once as a landslide. We looked for these in {link}, which has the data of BNPB for each disaster until 2019. We checked regions with two entries within four days, each with at least 3 victims and almost the same number. We count such a disaster once. We corrected two other numbers because they do not fit the news reports or the number of people affected. The totals of provinces and the country use these corrections, so they are a little different from those of BNPB.",
   "source_fixes_late": "For 2020 and later, we found no data per disaster that a program may download. For those years, we only compared some of the highest numbers of victims with news reports, so some disasters may still be counted twice.",
@@ -127,6 +128,7 @@
       "declarations": [
         "input start",
         "input end",
+        "input homes_end",
         "input name",
         "input victims",
         "input homes"
@@ -135,9 +137,17 @@
         "homes"
       ],
       "match": {
-        "homes=1": "In {start}–{end}, disasters in {name} left {victims} dead or missing and {homes} home with heavy or medium damage, according to BNPB data with our corrections.",
-        "homes=*": "In {start}–{end}, disasters in {name} left {victims} dead or missing and {homes} homes with heavy or medium damage, according to BNPB data with our corrections."
+        "homes=1": "In {start}–{end}, disasters in {name} left {victims} dead or missing. In {start}–{homes_end}, {homes} home had heavy or medium damage. The source is BNPB data with our corrections.",
+        "homes=*": "In {start}–{end}, disasters in {name} left {victims} dead or missing. In {start}–{homes_end}, {homes} homes had heavy or medium damage. The source is BNPB data with our corrections."
       }
     }
-  ]
+  ],
+  "period": "{start}–{end}",
+  "homes_unsplit": "{count}, with light damage",
+  "doubt_title": "A doubtful number of injured in {name}, {year}.",
+  "source_homes_unsplit": "For 2024, BNPB gives only one number for all damaged homes, with light damage in it. That number is on the page of every region, but not on the map and not in the totals.",
+  "source_compared_2024": "For 2024, the number of dead (540) is exactly the same as in {un}. There, 65 are missing and 11,557 injured, a little more than in the files of BNPB (63 and 11,531). BNPB also has files per province. Their sums fit, except for 50 homes, 2,693 affected and 65 displaced people that move between Jakarta and Jawa Barat. We use the numbers per city and regency.",
+  "source_doubts_title": "Numbers that we doubt",
+  "csv_doubts": "Numbers of BNPB that look wrong, but that we did not change",
+  "download_2024": "For 2024, the columns for heavy, medium and light damage, flooded homes and public_buildings are empty, because BNPB does not give these numbers or counts something else. The column homes_damaged has all damaged homes. Files with numbers of 2024 have the ODbL licence."
 }

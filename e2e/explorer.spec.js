@@ -67,6 +67,23 @@ test('a corrected number says so, in the list and on the page', async ({ page })
   await expect(page.locator('.figures')).toContainText('Most: 6 (2017, 2022)');
 });
 
+test('2024 has victims, but no homes to compare', async ({ page }) => {
+  await open(page, '/?tahun=2024&daerah=13.01');
+  await expect(page.locator('.is-selected .food-price')).toHaveText('30');
+  await expect(page.locator('.is-selected dl > div', { hasText: 'Rumah rusak' })).toContainText('–');
+  await page.getByRole('button', { name: 'Rumah rusak' }).click();
+  await expect(page.getByLabel('Tahun')).toHaveValue('semua');
+  await expect(page.getByLabel('Tahun').locator('option')).toHaveCount(12);
+  await expect(page.locator('.map-legend')).toContainText('2013–2023');
+
+  await open(page, '/?tahun=2024&lihat=homes');
+  await expect(page.locator('.map-legend')).toContainText('2013–2023');
+
+  await open(page, '/daerah/kab-sukabumi/');
+  await expect(page.locator('.notice', { hasText: 'meragukan' })).toContainText('10.354');
+  await expect(page.getByRole('row', { name: /^2024/ })).toContainText('1.768, termasuk rusak ringan');
+});
+
 test('the chosen region stays in view when its rank changes', async ({ page }) => {
   await open(page, '/?daerah=72.71');
   await page.getByLabel('Tahun').selectOption('2023');

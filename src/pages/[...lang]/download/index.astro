@@ -11,7 +11,7 @@ export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'id';
 const downloadIcon = icon('download', { size: 16 });
-const TEXTS = { regions: m.csv_regions(), events: m.csv_events(), corrections: m.csv_corrections() };
+const TEXTS = { regions: m.csv_regions(), events: m.csv_events(), corrections: m.csv_corrections(), doubts: m.csv_doubts() };
 const csvFiles = FILES.toReversed().map((name) => {
   const csv = csvOf(name);
 
@@ -75,6 +75,7 @@ const JSON_FILES = [
     </ul>
     <p class="muted small">{m.download_columns()}</p>
     <p class="muted small">{m.download_raw()}</p>
+    <p class="muted small">{m.download_2024()}</p>
 
     <h2>{m.json_title()}</h2>
     <p class="muted small">{m.json_fields()}</p>

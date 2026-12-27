@@ -1,7 +1,8 @@
 // Saves the disaster files of BNPB in `raw/<year>/<province>.xlsx`. BNPB links these public folders from its open data catalogue,
 // such as https://data.bnpb.go.id/dataset/jumlah-kejadian-dan-dampak-bencana-tahun-2023 (CC BY).
 //
-// The years from 2024 are on data.bnpb.go.id itself, which refuses programs. A person saves them by hand.
+// The years from 2024 are on data.bnpb.go.id itself, which refuses programs. A person saves
+// them by hand in `raw/<year>/`, under their own names.
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';

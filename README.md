@@ -1,6 +1,6 @@
 # Bencana
 
-[bencana.risanb.com](https://bencana.risanb.com): deaths and damaged homes from disasters in every province, city and regency of Indonesia, 2013–2023. The numbers come
+[bencana.risanb.com](https://bencana.risanb.com): deaths and damaged homes from disasters in every province, city and regency of Indonesia since 2013. The numbers come
 from BNPB, the national disaster agency. A sister site of [Wilayah ID](https://wilayah.risanb.com/).
 
 ## Data
@@ -9,11 +9,16 @@ from BNPB, the national disaster agency. A sister site of [Wilayah ID](https://w
 | --- | --- |
 | `data/disasters/<year>.csv` | The numbers of BNPB for each city and regency. No row means that nothing was recorded. |
 | `data/corrections.csv` | Where the site has another number of victims or homes than BNPB, and why |
+| `data/doubts.csv` | Numbers of BNPB that look wrong, without a better one |
 | `data/events.csv` | Big disasters that the pages name, each with a source |
 | `data/regions.csv`, `data/borders/` | From Wilayah ID |
 
 `npm run scrape` downloads the Excel files that BNPB links in its [open data catalogue](https://data.bnpb.go.id/)
 (CC BY) into `raw/`, and turns them into the CSV files. It stops when a file has something unexpected.
+
+The files of [2024](https://data.bnpb.go.id/dataset/36d9a6b5-9755-4515-8f8d-16e29843abc4) (ODbL, and so is
+`data/disasters/2024.csv`) refuse programs. Save the files `...-menurut-kabupaten-2024.xlsx` by hand in `raw/2024/`, then
+run `node scrapers/build.js 2024`.
 
 Rules that keep the numbers right:
 
@@ -21,6 +26,8 @@ Rules that keep the numbers right:
   the Ministry of Home Affairs. The same number is often another region.
 - **No number of events.** BNPB changed how it counts them in 2024, and regions count in their own way.
 - **Homes with light damage are not in the totals**, because they often include homes that were only flooded.
+- **Homes stop at 2023.** For 2024, BNPB has one number for heavy, medium and light damage together. It is on the page of
+  each region, but not on the map and not in a total.
 - **A disaster that is there twice counts once.** Until 2019, [DesInventar](https://www.desinventar.net/) has every
   disaster of BNPB's database. Two entries of one region within four days, with at least 3 victims each and almost the
   same number, count once. `data/corrections.csv` has our number, BNPB's stays in `data/disasters/`.

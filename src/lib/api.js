@@ -1,5 +1,15 @@
 // The JSON files, at build time.
-import { correctionsIn, FIRST_YEAR, isProvince, LAST_YEAR, numbersOf, recordsIn, regions, years } from './data.js';
+import {
+  correctionsIn,
+  FIRST_YEAR,
+  isProvince,
+  LAST_HOMES_YEAR,
+  LAST_YEAR,
+  numbersOf,
+  recordsIn,
+  regions,
+  years,
+} from './data.js';
 import { sumOf } from './disasters.js';
 import { formatNumber } from './format.js';
 import { LOCALES, localizeHref } from './i18n.js';
@@ -39,6 +49,10 @@ export const regionJson = (region) => ({
 
 export const totalOf = (code) => sumOf(years.map((year) => numbersOf(code, year)));
 
+// A number that ends before the others says so.
+export const periodLabel = (label, end = LAST_YEAR, locale) =>
+  end === LAST_YEAR ? label : `${label}, ${m.period({ start: FIRST_YEAR, end }, { locale })}`;
+
 const ORIGIN = 'https://bencana.risanb.com';
 const inEach = (textOf) => Object.fromEntries(LOCALES.map((locale) => [locale, textOf(locale)]));
 
@@ -52,9 +66,9 @@ export function doorJson(region) {
     note: inEach((locale) => m.door_note({ start: FIRST_YEAR, end: LAST_YEAR }, { locale })),
     figures: [
       [m.measure_victims, total.victims],
-      [m.measure_homes, total.homes],
-    ].map(([label, value]) => ({
-      label: inEach((locale) => label({}, { locale })),
+      [m.measure_homes, total.homes, LAST_HOMES_YEAR],
+    ].map(([label, value, end]) => ({
+      label: inEach((locale) => periodLabel(label({}, { locale }), end, locale)),
       value: inEach((locale) => formatNumber(value, locale)),
     })),
   };

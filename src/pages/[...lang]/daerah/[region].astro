@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { totalOf } from '../../../lib/api.js';
-import { correctionsIn, eventsOf, FIRST_YEAR, isProvince, LAST_YEAR, numbersOf, recordsOf, regions, years } from '../../../lib/data.js';
+import { periodLabel, totalOf } from '../../../lib/api.js';
+import { correctionsIn, doubtsIn, eventsOf, FIRST_YEAR, isProvince, LAST_HOMES_YEAR, LAST_YEAR, numbersOf, recordsIn, recordsOf, regions, years } from '../../../lib/data.js';
 import { formatNumber } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { icon } from '../../../lib/icons.js';
@@ -32,20 +32,25 @@ const fixes = correctionsIn(code).flatMap(({ code: other, year, counted, reason,
     url,
   };
 });
-const history = years.toReversed().map((year) => ({ year, ...numbersOf(code, year), events: eventsOf(code, year) }));
+const history = years.toReversed().map((year) => ({
+  year,
+  ...numbersOf(code, year),
+  damaged: recordsIn(code, year).homes_damaged,
+  events: eventsOf(code, year),
+}));
 const total = totalOf(code);
 const most = Math.max(...history.map(({ victims }) => victims));
 const worstYears = history.filter(({ victims }) => victims === most).map(({ year }) => year);
 const highest = { victims: most, homes: Math.max(...history.map(({ homes }) => homes)) };
-const period = { start: FIRST_YEAR, end: LAST_YEAR };
+const period = { start: FIRST_YEAR, end: LAST_YEAR, homes_end: LAST_HOMES_YEAR };
 const totals = { name, victims: number(total.victims), homes: number(total.homes), ...period };
 const lede = fixes.length ? m.region_lede_corrected(totals) : m.region_lede(totals);
 const mapQuery = new URLSearchParams({ ...(isProvince(region) && { tingkat: 'provinsi' }), daerah: code });
 const figures = [
   [m.measure_victims(), total.victims, most ? m.worst_year({ year: worstYears.toReversed().join(', '), count: number(most) }) : ''],
   [m.measure_injured(), total.injured, ''],
-  [m.measure_homes(), total.homes, ''],
-  [m.homes_light(), total.light, ''],
+  [periodLabel(m.measure_homes(), LAST_HOMES_YEAR, locale), total.homes, ''],
+  [periodLabel(m.homes_light(), LAST_HOMES_YEAR, locale), total.light, ''],
 ];
 const wilayah = anchor(`https://wilayah.risanb.com/kode/${code}/`, name);
 const intro = isProvince(region)
@@ -72,6 +77,11 @@ const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
         <strong>{title}</strong>{' '}{changes.join(' ')}{' '}{reason}{' '}
         {url && <a href={url} rel="noopener">{m.report()}</a>}
       </span>
+    </p>
+  ))}
+  {doubtsIn(code).map((item) => (
+    <p class="notice">
+      <span><strong>{m.doubt_title({ name: nameOf(item.code), year: item.year })}</strong>{' '}{item.reason[locale]}</span>
     </p>
   ))}
   <dl class="figures">
@@ -103,8 +113,12 @@ const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
               {item.events.map((event) => <a class="event" href={event.url} rel="noopener">{event.name[locale]}</a>)}
             </th>
             <td class="track">{number(item.victims)}<span class="bar" aria-hidden="true"><span style={width(item.victims, highest.victims)} /></span></td>
-            <td class="track">{number(item.homes)}<span class="bar" aria-hidden="true"><span style={width(item.homes, highest.homes)} /></span></td>
-            <td class="num tnum">{number(item.light)}</td>
+            <td class="track">
+              {item.homes === null
+                ? m.homes_unsplit({ count: number(item.damaged) })
+                : <>{number(item.homes)}<span class="bar" aria-hidden="true"><span style={width(item.homes, highest.homes)} /></span></>}
+            </td>
+            <td class="num tnum">{item.light === null ? '–' : number(item.light)}</td>
             <td class="num tnum">{number(item.injured)}</td>
           </tr>
         ))}

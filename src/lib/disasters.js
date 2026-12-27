@@ -1,6 +1,7 @@
 // What the map and the pages count. Runs both at build time and in the browser.
 
-// The columns of the CSV files.
+// The columns of the CSV files. From 2024, those of the homes and public_buildings are empty, and there is one more:
+// homes_damaged, with heavy, medium and light damage together.
 export const FIELDS = [
   'dead',
   'missing',
