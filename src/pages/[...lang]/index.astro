@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import DisasterExplorer from '../../components/DisasterExplorer.vue';
+import { FIRST_YEAR, isProvince, LAST_YEAR, numbersOf, regions, years } from '../../lib/data.js';
+import { anchor, localePaths, localizeHref } from '../../lib/i18n.js';
+import * as m from '../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const provinces = regions.filter(isProvince).length;
+const numbers = Object.fromEntries(
+  regions.map(({ code }) => [
+    code,
+    years
+      .map((year) => [year, numbersOf(code, year)])
+      .filter(([, { victims, injured, homes }]) => [victims, injured, homes].some((value) => value !== 0))
+      .map(([year, { victims, injured, homes }]) => [year, victims, injured, homes]),
+  ]),
+);
+const measures = { victims: m.measure_victims(), homes: m.measure_homes() };
+const labels = {
+  locale,
+  title: m.home_title(),
+  lede: m.home_lede({ provinces, cities: regions.length - provinces, start: FIRST_YEAR, end: LAST_YEAR }),
+  measures,
+  facts: { ...measures, injured: m.measure_injured() },
+  measuresLabel: m.measures_label(),
+  legends: { victims: m.legend_victims(), homes: m.legend_homes() },
+  totals: {
+    victims: m.total_victims({ count: '{count}', period: '{period}' }),
+    homes: m.total_homes({ count: '{count}', period: '{period}' }),
+  },
+  explain: { victims: m.explain_victims(), homes: m.explain_homes() },
+  levels: { kota: m.level_cities(), provinsi: m.level_provinces() },
+  levelLabel: m.level_label(),
+  year: m.year(),
+  allYears: m.all_years(),
+  search: m.search_region(),
+  noMatches: m.no_matches(),
+  doubtful: m.doubtful_short(),
+  without: m.without_years(),
+  open: m.open_page(),
+  failed: m.load_failed(),
+  retry: m.retry(),
+  noMap: m.no_map(),
+  mapLabel: m.map_label(),
+  zoomIn: m.zoom_in(),
+  zoomOut: m.zoom_out(),
+  attribution: anchor('https://wilayah.risanb.com/', 'Wilayah ID'),
+};
+---
+
+<Base description={labels.lede} section="map" isWide>
+  <DisasterExplorer
+    client:load
+    regions={regions.map((region) => ({
+      code: region.code,
+      name: region.name,
+      province: region.province,
+      href: localizeHref(`/daerah/${region.slug}/`, locale),
+    }))}
+    years={years.toReversed()}
+    numbers={numbers}
+    labels={labels}
+  />
+</Base>

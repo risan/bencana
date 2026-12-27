@@ -1,0 +1,178 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { totalOf } from '../../../lib/api.js';
+import { doubtfulIn, eventsOf, FIRST_YEAR, isProvince, LAST_YEAR, numbersOf, regions, years } from '../../../lib/data.js';
+import { formatNumber } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { icon } from '../../../lib/icons.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths(regions.map(({ slug }) => ({ params: { region: slug } })));
+
+const locale = Astro.currentLocale ?? 'id';
+const region = regions.find(({ slug }) => slug === Astro.params.region);
+const { name, code, province, population } = region;
+const number = (value) => (value === null ? '–' : formatNumber(value, locale));
+const doubts = doubtfulIn(code);
+const nameOf = (other) => regions.find((item) => item.code === other).name;
+const FIELD_NAMES = { victims: m.measure_victims(), homes: m.measure_homes() };
+const history = years.toReversed().map((year) => ({ year, ...numbersOf(code, year), events: eventsOf(code, year) }));
+const total = totalOf(code);
+const worst = history.toSorted((a, b) => b.victims - a.victims)[0];
+const highest = { victims: worst.victims, homes: Math.max(...history.map(({ homes }) => homes)) };
+const period = { start: FIRST_YEAR, end: LAST_YEAR };
+const facts = { name, victims: number(total.victims), homes: number(total.homes), ...period };
+const lede = doubts.length ? m.region_lede_doubtful(facts) : m.region_lede(facts);
+const mapQuery = new URLSearchParams({ ...(isProvince(region) && { tingkat: 'provinsi' }), daerah: code });
+const figures = [
+  [m.measure_victims(), total.victims, worst.victims ? m.worst_year({ year: worst.year, count: number(worst.victims) }) : ''],
+  [m.measure_injured(), total.injured, ''],
+  [m.measure_homes(), total.homes, ''],
+  [m.homes_light(), total.light, ''],
+];
+const wilayah = anchor(`https://wilayah.risanb.com/kode/${code}/`, name);
+const intro = isProvince(region)
+  ? m.region_intro_province({ link: wilayah, population: number(population) })
+  : m.region_intro({
+      link: wilayah,
+      province: anchor(localizeHref(`/daerah/${regions.find((other) => other.code === region.provinceCode).slug}/`, locale), province),
+      population: number(population),
+    });
+const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
+---
+
+<Base title={m.region_title({ name })} description={lede} section="regions">
+  <h1 class="page-title">{m.region_title({ name })}</h1>
+  <p class="lede">{lede}</p>
+  <p class="muted small" set:html={intro} />
+  <p class="actions">
+    <a class="btn" href={localizeHref(`/?${mapQuery}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+    <a class="btn" href={`/api/regions/${code}.json`} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />JSON</a>
+  </p>
+  {doubts.map((item) => (
+    <p class="notice">
+      <span>
+        {m.doubtful_note({ field: FIELD_NAMES[item.field], name: nameOf(item.code), year: item.year })}{' '}
+        {item.reason[locale]}{' '}
+        {item.url && <a href={item.url} rel="noopener">{m.report()}</a>}
+      </span>
+    </p>
+  ))}
+  <dl class="figures">
+    {figures.map(([label, value, note]) => (
+      <div>
+        <dt>{label}</dt>
+        <dd>{number(value)}{note && <small>{note}</small>}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <h2>{m.history_title()}</h2>
+  <div class="table-scroll">
+    <table class="tbl history">
+      <thead>
+        <tr>
+          <th scope="col">{m.year()}</th>
+          <th scope="col">{m.measure_victims()}</th>
+          <th scope="col">{m.measure_homes()}</th>
+          <th scope="col" class="num">{m.homes_light()}</th>
+          <th scope="col" class="num">{m.measure_injured()}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {history.map((item) => (
+          <tr>
+            <th scope="row">
+              {item.year}
+              {item.events.map((event) => <a class="event" href={event.url} rel="noopener">{event.name[locale]}</a>)}
+            </th>
+            <td class="track">{number(item.victims)}<span class="bar" aria-hidden="true"><span style={width(item.victims, highest.victims)} /></span></td>
+            <td class="track">{number(item.homes)}<span class="bar" aria-hidden="true"><span style={width(item.homes, highest.homes)} /></span></td>
+            <td class="num tnum">{number(item.light)}</td>
+            <td class="num tnum">{number(item.injured)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small note" set:html={m.history_note({ link: anchor(localizeHref('/sources/', locale), m.sources_title()) })} />
+</Base>
+
+<style>
+  .lede {
+    margin: var(--s-3) 0;
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    overflow: hidden;
+    margin: var(--s-4) 0 0;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--rule);
+  }
+
+  .figures > div {
+    padding: 8px 12px;
+    background: var(--surface);
+  }
+
+  .figures dt {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+  }
+
+  .figures dd {
+    margin: 1px 0 0;
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-strong);
+  }
+
+  .figures small {
+    display: block;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-body);
+  }
+
+  .note {
+    max-width: 90ch;
+    margin: var(--s-3) 0;
+  }
+
+  .track {
+    width: 30%;
+  }
+
+  .event {
+    display: block;
+    font-weight: var(--fw-body);
+    font-size: var(--fs-xs);
+  }
+
+  .track .bar {
+    margin-top: var(--s-2);
+  }
+
+  @media (max-width: 899px) {
+    .figures {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* All columns fit on a phone. */
+  @media (max-width: 719px) {
+    .history th,
+    .history td {
+      padding: var(--s-3) var(--s-2) var(--s-3) var(--s-3);
+      white-space: normal;
+    }
+
+    .history thead th {
+      letter-spacing: 0;
+      text-transform: none;
+    }
+  }
+</style>

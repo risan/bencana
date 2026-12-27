@@ -1,0 +1,553 @@
+code,bps_code,name,type,province_code,population
+11,11,Aceh,provinsi,11,5623479
+11.01,1103,Kab. Aceh Selatan,kabupaten,11,239629
+11.02,1104,Kab. Aceh Tenggara,kabupaten,11,235589
+11.03,1105,Kab. Aceh Timur,kabupaten,11,461391
+11.04,1106,Kab. Aceh Tengah,kabupaten,11,232606
+11.05,1107,Kab. Aceh Barat,kabupaten,11,209220
+11.06,1108,Kab. Aceh Besar,kabupaten,11,442987
+11.07,1109,Kab. Pidie,kabupaten,11,451076
+11.08,1111,Kab. Aceh Utara,kabupaten,11,641007
+11.09,1101,Kab. Simeulue,kabupaten,11,96812
+11.10,1102,Kab. Aceh Singkil,kabupaten,11,140461
+11.11,1110,Kab. Bireuen,kabupaten,11,468696
+11.12,1112,Kab. Aceh Barat Daya,kabupaten,11,156128
+11.13,1113,Kab. Gayo Lues,kabupaten,11,107506
+11.14,1116,Kab. Aceh Jaya,kabupaten,11,101407
+11.15,1115,Kab. Nagan Raya,kabupaten,11,181103
+11.16,1114,Kab. Aceh Tamiang,kabupaten,11,312061
+11.17,1117,Kab. Bener Meriah,kabupaten,11,181376
+11.18,1118,Kab. Pidie Jaya,kabupaten,11,166517
+11.71,1171,Kota Banda Aceh,kota,11,265310
+11.72,1172,Kota Sabang,kota,11,42793
+11.73,1174,Kota Lhokseumawe,kota,11,198705
+11.74,1173,Kota Langsa,kota,11,183914
+11.75,1175,Kota Subulussalam,kota,11,107185
+12,12,Sumatera Utara,provinsi,12,15640905
+12.01,1204,Kab. Tapanuli Tengah,kabupaten,12,369482
+12.02,1205,Kab. Tapanuli Utara,kabupaten,12,331475
+12.03,1203,Kab. Tapanuli Selatan,kabupaten,12,324565
+12.04,1201,Kab. Nias,kabupaten,12,147989
+12.05,1213,Kab. Langkat,kabupaten,12,1120709
+12.06,1211,Kab. Karo,kabupaten,12,422495
+12.07,1212,Kab. Deli Serdang,kabupaten,12,2080408
+12.08,1209,Kab. Simalungun,kabupaten,12,1004303
+12.09,1208,Kab. Asahan,kabupaten,12,799451
+12.10,1207,Kab. Labuhanbatu,kabupaten,12,513010
+12.11,1210,Kab. Dairi,kabupaten,12,333335
+12.12,1206,Kab. Toba,kabupaten,12,220508
+12.13,1202,Kab. Mandailing Natal,kabupaten,12,501618
+12.14,1214,Kab. Nias Selatan,kabupaten,12,369817
+12.15,1216,Kab. Pakpak Bharat,kabupaten,12,57280
+12.16,1215,Kab. Humbang Hasundutan,kabupaten,12,211022
+12.17,1217,Kab. Samosir,kabupaten,12,149875
+12.18,1218,Kab. Serdang Bedagai,kabupaten,12,696845
+12.19,1219,Kab. Batu Bara,kabupaten,12,474832
+12.20,1220,Kab. Padang Lawas Utara,kabupaten,12,273586
+12.21,1221,Kab. Padang Lawas,kabupaten,12,271274
+12.22,1222,Kab. Labuhanbatu Selatan,kabupaten,12,332459
+12.23,1223,Kab. Labuhanbatu Utara,kabupaten,12,399306
+12.24,1224,Kab. Nias Utara,kabupaten,12,153338
+12.25,1225,Kab. Nias Barat,kabupaten,12,97526
+12.71,1275,Kota Medan,kota,12,2546452
+12.72,1273,Kota Pematangsiantar,kota,12,279772
+12.73,1271,Kota Sibolga,kota,12,100282
+12.74,1272,Kota Tanjungbalai,kota,12,187939
+12.75,1276,Kota Binjai,kota,12,315609
+12.76,1274,Kota Tebing Tinggi,kota,12,184064
+12.77,1277,Kota Padangsidimpuan,kota,12,231982
+12.78,1278,Kota Gunungsitoli,kota,12,138297
+13,13,Sumatera Barat,provinsi,13,5820359
+13.01,1302,Kab. Pesisir Selatan,kabupaten,13,533786
+13.02,1303,Kab. Solok,kabupaten,13,413075
+13.03,1304,Kab. Sijunjung,kabupaten,13,247323
+13.04,1305,Kab. Tanah Datar,kabupaten,13,382674
+13.05,1306,Kab. Padang Pariaman,kabupaten,13,458310
+13.06,1307,Kab. Agam,kabupaten,13,533254
+13.07,1308,Kab. Lima Puluh Kota,kabupaten,13,402788
+13.08,1309,Kab. Pasaman,kabupaten,13,313837
+13.09,1301,Kab. Kepulauan Mentawai,kabupaten,13,97837
+13.10,1311,Kab. Dharmasraya,kabupaten,13,242192
+13.11,1310,Kab. Solok Selatan,kabupaten,13,181525
+13.12,1312,Kab. Pasaman Barat,kabupaten,13,454053
+13.71,1371,Kota Padang,kota,13,946982
+13.72,1372,Kota Solok,kota,13,85553
+13.73,1373,Kota Sawahlunto,kota,13,68559
+13.74,1374,Kota Padang Panjang,kota,13,63895
+13.75,1375,Kota Bukittinggi,kota,13,141804
+13.76,1376,Kota Payakumbuh,kota,13,149077
+13.77,1377,Kota Pariaman,kota,13,103835
+14,14,Riau,provinsi,14,7099297
+14.01,1406,Kab. Kampar,kabupaten,14,898973
+14.02,1402,Kab. Indragiri Hulu,kabupaten,14,487039
+14.03,1408,Kab. Bengkalis,kabupaten,14,681884
+14.04,1403,Kab. Indragiri Hilir,kabupaten,14,713294
+14.05,1404,Kab. Pelalawan,kabupaten,14,446439
+14.06,1407,Kab. Rokan Hulu,kabupaten,14,586994
+14.07,1409,Kab. Rokan Hilir,kabupaten,14,688073
+14.08,1405,Kab. Siak,kabupaten,14,495760
+14.09,1401,Kab. Kuantan Singingi,kabupaten,14,365989
+14.10,1410,Kab. Kepulauan Meranti,kabupaten,14,211997
+14.71,1471,Kota Pekanbaru,kota,14,1167599
+14.72,1473,Kota Dumai,kota,14,355256
+15,15,Jambi,provinsi,15,3834439
+15.01,1501,Kab. Kerinci,kabupaten,15,268951
+15.02,1502,Kab. Merangin,kabupaten,15,397461
+15.03,1503,Kab. Sarolangun,kabupaten,15,313097
+15.04,1504,Kab. Batanghari,kabupaten,15,307361
+15.05,1505,Kab. Muaro Jambi,kabupaten,15,457238
+15.06,1507,Kab. Tanjung Jabung Barat,kabupaten,15,336978
+15.07,1506,Kab. Tanjung Jabung Timur,kabupaten,15,244905
+15.08,1509,Kab. Bungo,kabupaten,15,380027
+15.09,1508,Kab. Tebo,kabupaten,15,376541
+15.71,1571,Kota Jambi,kota,15,649656
+15.72,1572,Kota Sungai Penuh,kota,15,102224
+16,16,Sumatera Selatan,provinsi,16,9064690
+16.01,1601,Kab. Ogan Komering Ulu,kabupaten,16,390048
+16.02,1602,Kab. Ogan Komering Ilir,kabupaten,16,801059
+16.03,1603,Kab. Muara Enim,kabupaten,16,653731
+16.04,1604,Kab. Lahat,kabupaten,16,448141
+16.05,1605,Kab. Musi Rawas,kabupaten,16,427723
+16.06,1606,Kab. Musi Banyuasin,kabupaten,16,736897
+16.07,1607,Kab. Banyuasin,kabupaten,16,888324
+16.08,1609,Kab. Ogan Komering Ulu Timur,kabupaten,16,694832
+16.09,1608,Kab. Ogan Komering Ulu Selatan,kabupaten,16,406938
+16.10,1610,Kab. Ogan Ilir,kabupaten,16,446020
+16.11,1611,Kab. Empat Lawang,kabupaten,16,336783
+16.12,1612,Kab. Penukal Abab Lematang Ilir,kabupaten,16,214795
+16.13,1613,Kab. Musi Rawas Utara,kabupaten,16,203688
+16.71,1671,Kota Palembang,kota,16,1801367
+16.72,1673,Kota Pagar Alam,kota,16,153271
+16.73,1674,Kota Lubuk Linggau,kota,16,247550
+16.74,1672,Kota Prabumulih,kota,16,213523
+17,17,Bengkulu,provinsi,17,2127957
+17.01,1701,Kab. Bengkulu Selatan,kabupaten,17,177137
+17.02,1702,Kab. Rejang Lebong,kabupaten,17,288582
+17.03,1703,Kab. Bengkulu Utara,kabupaten,17,309773
+17.04,1704,Kab. Kaur,kabupaten,17,136533
+17.05,1705,Kab. Seluma,kabupaten,17,216028
+17.06,1706,Kab. Mukomuko,kabupaten,17,205602
+17.07,1707,Kab. Lebong,kabupaten,17,115520
+17.08,1708,Kab. Kepahiang,kabupaten,17,151910
+17.09,1709,Kab. Bengkulu Tengah,kabupaten,17,126339
+17.71,1771,Kota Bengkulu,kota,17,400533
+18,18,Lampung,provinsi,18,9144263
+18.01,1803,Kab. Lampung Selatan,kabupaten,18,1124683
+18.02,1805,Kab. Lampung Tengah,kabupaten,18,1394395
+18.03,1806,Kab. Lampung Utara,kabupaten,18,675626
+18.04,1801,Kab. Lampung Barat,kabupaten,18,313756
+18.05,1808,Kab. Tulang Bawang,kabupaten,18,440040
+18.06,1802,Kab. Tanggamus,kabupaten,18,641036
+18.07,1804,Kab. Lampung Timur,kabupaten,18,1122605
+18.08,1807,Kab. Way Kanan,kabupaten,18,495058
+18.09,1809,Kab. Pesawaran,kabupaten,18,501047
+18.10,1810,Kab. Pringsewu,kabupaten,18,444834
+18.11,1811,Kab. Mesuji,kabupaten,18,241280
+18.12,1812,Kab. Tulang Bawang Barat,kabupaten,18,312516
+18.13,1813,Kab. Pesisir Barat,kabupaten,18,177430
+18.71,1871,Kota Bandar Lampung,kota,18,1077664
+18.72,1872,Kota Metro,kota,18,182293
+19,19,Kepulauan Bangka Belitung,provinsi,19,1549562
+19.01,1901,Kab. Bangka,kabupaten,19,337755
+19.02,1902,Kab. Belitung,kabupaten,19,192405
+19.03,1905,Kab. Bangka Selatan,kabupaten,19,216079
+19.04,1904,Kab. Bangka Tengah,kabupaten,19,210684
+19.05,1903,Kab. Bangka Barat,kabupaten,19,217859
+19.06,1906,Kab. Belitung Timur,kabupaten,19,132495
+19.71,1971,Kota Pangkal Pinang,kota,19,242285
+21,21,Kepulauan Riau,provinsi,21,2271890
+21.01,2102,Kab. Bintan,kabupaten,21,180404
+21.02,2101,Kab. Karimun,kabupaten,21,273946
+21.03,2103,Kab. Natuna,kabupaten,21,84325
+21.04,2104,Kab. Lingga,kabupaten,21,101039
+21.05,2105,Kab. Kepulauan Anambas,kabupaten,21,50922
+21.71,2171,Kota Batam,kota,21,1342038
+21.72,2172,Kota Tanjung Pinang,kota,21,239216
+31,31,DKI Jakarta,provinsi,31,11038216
+31.01,3101,Kab. Kepulauan Seribu,kabupaten,31,30334
+31.71,3173,Kota Jakarta Pusat,kota,31,1057270
+31.72,3175,Kota Jakarta Utara,kota,31,1832032
+31.73,3174,Kota Jakarta Barat,kota,31,2556752
+31.74,3171,Kota Jakarta Selatan,kota,31,2331411
+31.75,3172,Kota Jakarta Timur,kota,31,3230417
+32,32,Jawa Barat,provinsi,32,51316378
+32.01,3201,Kab. Bogor,kabupaten,32,5809790
+32.02,3202,Kab. Sukabumi,kabupaten,32,2868943
+32.03,3203,Kab. Cianjur,kabupaten,32,2638825
+32.04,3204,Kab. Bandung,kabupaten,32,3839721
+32.05,3205,Kab. Garut,kabupaten,32,2851877
+32.06,3206,Kab. Tasikmalaya,kabupaten,32,1996059
+32.07,3207,Kab. Ciamis,kabupaten,32,1297783
+32.08,3208,Kab. Kuningan,kabupaten,32,1239999
+32.09,3209,Kab. Cirebon,kabupaten,32,2489046
+32.10,3210,Kab. Majalengka,kabupaten,32,1369569
+32.11,3211,Kab. Sumedang,kabupaten,32,1226660
+32.12,3212,Kab. Indramayu,kabupaten,32,1980080
+32.13,3213,Kab. Subang,kabupaten,32,1677628
+32.14,3214,Kab. Purwakarta,kabupaten,32,1063932
+32.15,3215,Kab. Karawang,kabupaten,32,2612065
+32.16,3216,Kab. Bekasi,kabupaten,32,3387601
+32.17,3217,Kab. Bandung Barat,kabupaten,32,1911661
+32.18,3218,Kab. Pangandaran,kabupaten,32,447272
+32.71,3271,Kota Bogor,kota,32,1144108
+32.72,3272,Kota Sukabumi,kota,32,370096
+32.73,3273,Kota Bandung,kota,32,2591763
+32.74,3274,Kota Cirebon,kota,32,356629
+32.75,3275,Kota Bekasi,kota,32,2572209
+32.76,3276,Kota Depok,kota,32,2010912
+32.77,3277,Kota Cimahi,kota,32,581994
+32.78,3278,Kota Tasikmalaya,kota,32,770839
+32.79,3279,Kota Banjar,kota,32,209317
+33,33,Jawa Tengah,provinsi,33,38430645
+33.01,3301,Kab. Cilacap,kabupaten,33,2059748
+33.02,3302,Kab. Banyumas,kabupaten,33,1868446
+33.03,3303,Kab. Purbalingga,kabupaten,33,1057750
+33.04,3304,Kab. Banjarnegara,kabupaten,33,1071977
+33.05,3305,Kab. Kebumen,kabupaten,33,1446833
+33.06,3306,Kab. Purworejo,kabupaten,33,809651
+33.07,3307,Kab. Wonosobo,kabupaten,33,945955
+33.08,3308,Kab. Magelang,kabupaten,33,1345662
+33.09,3309,Kab. Boyolali,kabupaten,33,1114070
+33.10,3310,Kab. Klaten,kabupaten,33,1302648
+33.11,3311,Kab. Sukoharjo,kabupaten,33,916472
+33.12,3312,Kab. Wonogiri,kabupaten,33,1057495
+33.13,3313,Kab. Karanganyar,kabupaten,33,953696
+33.14,3314,Kab. Sragen,kabupaten,33,1023538
+33.15,3315,Kab. Grobogan,kabupaten,33,1520974
+33.16,3316,Kab. Blora,kabupaten,33,927961
+33.17,3317,Kab. Rembang,kabupaten,33,665501
+33.18,3318,Kab. Pati,kabupaten,33,1385904
+33.19,3319,Kab. Kudus,kabupaten,33,877821
+33.20,3320,Kab. Jepara,kabupaten,33,1283687
+33.21,3321,Kab. Demak,kabupaten,33,1254204
+33.22,3322,Kab. Semarang,kabupaten,33,1088729
+33.23,3323,Kab. Temanggung,kabupaten,33,822880
+33.24,3324,Kab. Kendal,kabupaten,33,1094214
+33.25,3325,Kab. Batang,kabupaten,33,855878
+33.26,3326,Kab. Pekalongan,kabupaten,33,1034241
+33.27,3327,Kab. Pemalang,kabupaten,33,1601007
+33.28,3328,Kab. Tegal,kabupaten,33,1745278
+33.29,3329,Kab. Brebes,kabupaten,33,2066426
+33.71,3371,Kota Magelang,kota,33,128709
+33.72,3372,Kota Surakarta,kota,33,589242
+33.73,3373,Kota Salatiga,kota,33,198971
+33.74,3374,Kota Semarang,kota,33,1702379
+33.75,3375,Kota Pekalongan,kota,33,318221
+33.76,3376,Kota Tegal,kota,33,294477
+34,34,DI Yogyakarta,provinsi,34,3743365
+34.01,3401,Kab. Kulon Progo,kabupaten,34,444994
+34.02,3402,Kab. Bantul,kabupaten,34,980269
+34.03,3403,Kab. Gunungkidul,kabupaten,34,776926
+34.04,3404,Kab. Sleman,kabupaten,34,1125571
+34.71,3471,Kota Yogyakarta,kota,34,415605
+35,35,Jawa Timur,provinsi,35,41919906
+35.01,3501,Kab. Pacitan,kabupaten,35,588718
+35.02,3502,Kab. Ponorogo,kabupaten,35,979008
+35.03,3503,Kab. Trenggalek,kabupaten,35,753810
+35.04,3504,Kab. Tulungagung,kabupaten,35,1139224
+35.05,3505,Kab. Blitar,kabupaten,35,1261699
+35.06,3506,Kab. Kediri,kabupaten,35,1691976
+35.07,3507,Kab. Malang,kabupaten,35,2734623
+35.08,3508,Kab. Lumajang,kabupaten,35,1116231
+35.09,3509,Kab. Jember,kabupaten,35,2615874
+35.10,3510,Kab. Banyuwangi,kabupaten,35,1791789
+35.11,3511,Kab. Bondowoso,kabupaten,35,788007
+35.12,3512,Kab. Situbondo,kabupaten,35,691635
+35.13,3513,Kab. Probolinggo,kabupaten,35,1200931
+35.14,3514,Kab. Pasuruan,kabupaten,35,1665922
+35.15,3515,Kab. Sidoarjo,kabupaten,35,2027874
+35.16,3516,Kab. Mojokerto,kabupaten,35,1156144
+35.17,3517,Kab. Jombang,kabupaten,35,1378005
+35.18,3518,Kab. Nganjuk,kabupaten,35,1152575
+35.19,3519,Kab. Madiun,kabupaten,35,737875
+35.20,3520,Kab. Magetan,kabupaten,35,692800
+35.21,3521,Kab. Ngawi,kabupaten,35,907002
+35.22,3522,Kab. Bojonegoro,kabupaten,35,1366227
+35.23,3523,Kab. Tuban,kabupaten,35,1266396
+35.24,3524,Kab. Lamongan,kabupaten,35,1367503
+35.25,3525,Kab. Gresik,kabupaten,35,1327497
+35.26,3526,Kab. Bangkalan,kabupaten,35,1042031
+35.27,3527,Kab. Sampang,kabupaten,35,1033926
+35.28,3528,Kab. Pamekasan,kabupaten,35,904965
+35.29,3529,Kab. Sumenep,kabupaten,35,1143002
+35.71,3571,Kota Kediri,kota,35,301424
+35.72,3572,Kota Blitar,kota,35,161204
+35.73,3573,Kota Malang,kota,35,889359
+35.74,3574,Kota Probolinggo,kota,35,243746
+35.75,3575,Kota Pasuruan,kota,35,213469
+35.76,3576,Kota Mojokerto,kota,35,142272
+35.77,3577,Kota Madiun,kota,35,201733
+35.78,3578,Kota Surabaya,kota,35,3018022
+35.79,3579,Kota Batu,kota,35,225408
+36,36,Banten,provinsi,36,12881374
+36.01,3601,Kab. Pandeglang,kabupaten,36,1437046
+36.02,3602,Kab. Lebak,kabupaten,36,1531564
+36.03,3603,Kab. Tangerang,kabupaten,36,3459706
+36.04,3604,Kab. Serang,kabupaten,36,1791795
+36.71,3671,Kota Tangerang,kota,36,1957349
+36.72,3672,Kota Cilegon,kota,36,480378
+36.73,3673,Kota Serang,kota,36,759929
+36.74,3674,Kota Tangerang Selatan,kota,36,1463607
+51,51,Bali,provinsi,51,4375263
+51.01,5101,Kab. Jembrana,kabupaten,51,330221
+51.02,5102,Kab. Tabanan,kabupaten,51,478393
+51.03,5103,Kab. Badung,kabupaten,51,537739
+51.04,5104,Kab. Gianyar,kabupaten,51,504845
+51.05,5105,Kab. Klungkung,kabupaten,51,223723
+51.06,5106,Kab. Bangli,kabupaten,51,260526
+51.07,5107,Kab. Karangasem,kabupaten,51,538390
+51.08,5108,Kab. Buleleng,kabupaten,51,828156
+51.71,5171,Kota Denpasar,kota,51,673270
+52,52,Nusa Tenggara Barat,provinsi,52,5751295
+52.01,5201,Kab. Lombok Barat,kabupaten,52,762757
+52.02,5202,Kab. Lombok Tengah,kabupaten,52,1128716
+52.03,5203,Kab. Lombok Timur,kabupaten,52,1457591
+52.04,5204,Kab. Sumbawa,kabupaten,52,527715
+52.05,5205,Kab. Dompu,kabupaten,52,277837
+52.06,5206,Kab. Bima,kabupaten,52,543582
+52.07,5207,Kab. Sumbawa Barat,kabupaten,52,156059
+52.08,5208,Kab. Lombok Utara,kabupaten,52,269989
+52.71,5271,Kota Mataram,kota,52,461936
+52.72,5272,Kota Bima,kota,52,165113
+53,53,Nusa Tenggara Timur,provinsi,53,5700772
+53.01,5303,Kab. Kupang,kabupaten,53,391539
+53.02,5304,Kab. Timor Tengah Selatan,kabupaten,53,490642
+53.03,5305,Kab. Timor Tengah Utara,kabupaten,53,276032
+53.04,5306,Kab. Belu,kabupaten,53,232788
+53.05,5307,Kab. Alor,kabupaten,53,229730
+53.06,5309,Kab. Flores Timur,kabupaten,53,289881
+53.07,5310,Kab. Sikka,kabupaten,53,346614
+53.08,5311,Kab. Ende,kabupaten,53,283806
+53.09,5312,Kab. Ngada,kabupaten,53,169445
+53.10,5313,Kab. Manggarai,kabupaten,53,349836
+53.11,5302,Kab. Sumba Timur,kabupaten,53,277290
+53.12,5301,Kab. Sumba Barat,kabupaten,53,141760
+53.13,5308,Kab. Lembata,kabupaten,53,149921
+53.14,5314,Kab. Rote Ndao,kabupaten,53,154027
+53.15,5315,Kab. Manggarai Barat,kabupaten,53,290688
+53.16,5318,Kab. Nagekeo,kabupaten,53,164457
+53.17,5316,Kab. Sumba Tengah,kabupaten,53,92138
+53.18,5317,Kab. Sumba Barat Daya,kabupaten,53,355022
+53.19,5319,Kab. Manggarai Timur,kabupaten,53,305268
+53.20,5320,Kab. Sabu Raijua,kabupaten,53,94860
+53.21,5321,Kab. Malaka,kabupaten,53,210908
+53.71,5371,Kota Kupang,kota,53,404120
+61,61,Kalimantan Barat,provinsi,61,5646268
+61.01,6101,Kab. Sambas,kabupaten,61,651246
+61.02,6104,Kab. Mempawah,kabupaten,61,314148
+61.03,6105,Kab. Sanggau,kabupaten,61,499074
+61.04,6106,Kab. Ketapang,kabupaten,61,583541
+61.05,6107,Kab. Sintang,kabupaten,61,457204
+61.06,6108,Kab. Kapuas Hulu,kabupaten,61,276988
+61.07,6102,Kab. Bengkayang,kabupaten,61,295966
+61.08,6103,Kab. Landak,kabupaten,61,415033
+61.09,6109,Kab. Sekadau,kabupaten,61,225494
+61.10,6110,Kab. Melawi,kabupaten,61,217600
+61.11,6111,Kab. Kayong Utara,kabupaten,61,126898
+61.12,6112,Kab. Kubu Raya,kabupaten,61,646091
+61.71,6171,Kota Pontianak,kota,61,687031
+61.72,6172,Kota Singkawang,kota,61,249954
+62,62,Kalimantan Tengah,provinsi,62,2825290
+62.01,6201,Kab. Kotawaringin Barat,kabupaten,62,294602
+62.02,6202,Kab. Kotawaringin Timur,kabupaten,62,454515
+62.03,6203,Kab. Kapuas,kabupaten,62,417854
+62.04,6204,Kab. Barito Selatan,kabupaten,62,137914
+62.05,6205,Kab. Barito Utara,kabupaten,62,159848
+62.06,6209,Kab. Katingan,kabupaten,62,181963
+62.07,6208,Kab. Seruyan,kabupaten,62,159849
+62.08,6206,Kab. Sukamara,kabupaten,62,67234
+62.09,6207,Kab. Lamandau,kabupaten,62,114257
+62.10,6211,Kab. Gunung Mas,kabupaten,62,134482
+62.11,6210,Kab. Pulang Pisau,kabupaten,62,144663
+62.12,6213,Kab. Murung Raya,kabupaten,62,124291
+62.13,6212,Kab. Barito Timur,kabupaten,62,118665
+62.71,6271,Kota Palangkaraya,kota,62,315153
+63,63,Kalimantan Selatan,provinsi,63,4305281
+63.01,6301,Kab. Tanah Laut,kabupaten,63,369818
+63.02,6302,Kab. Kotabaru,kabupaten,63,332787
+63.03,6303,Kab. Banjar,kabupaten,63,590393
+63.04,6304,Kab. Barito Kuala,kabupaten,63,329799
+63.05,6305,Kab. Tapin,kabupaten,63,202061
+63.06,6306,Kab. Hulu Sungai Selatan,kabupaten,63,239471
+63.07,6307,Kab. Hulu Sungai Tengah,kabupaten,63,271505
+63.08,6308,Kab. Hulu Sungai Utara,kabupaten,63,238250
+63.09,6309,Kab. Tabalong,kabupaten,63,267787
+63.10,6310,Kab. Tanah Bumbu,kabupaten,63,357221
+63.11,6311,Kab. Balangan,kabupaten,63,138950
+63.71,6371,Kota Banjarmasin,kota,63,681693
+63.72,6372,Kota Banjarbaru,kota,63,285546
+64,64,Kalimantan Timur,provinsi,64,4123303
+64.01,6401,Kab. Paser,kabupaten,64,309667
+64.02,6403,Kab. Kutai Kartanegara,kabupaten,64,806964
+64.03,6405,Kab. Berau,kabupaten,64,299005
+64.07,6402,Kab. Kutai Barat,kabupaten,64,186581
+64.08,6404,Kab. Kutai Timur,kabupaten,64,448850
+64.09,6409,Kab. Penajam Paser Utara,kabupaten,64,202067
+64.11,6411,Kab. Mahakam Ulu,kabupaten,64,39715
+64.71,6471,Kota Balikpapan,kota,64,757418
+64.72,6472,Kota Samarinda,kota,64,881225
+64.74,6474,Kota Bontang,kota,64,191811
+65,65,Kalimantan Utara,provinsi,65,770627
+65.01,6502,Kab. Bulungan,kabupaten,65,170239
+65.02,6501,Kab. Malinau,kabupaten,65,87582
+65.03,6504,Kab. Nunukan,kabupaten,65,227460
+65.04,6503,Kab. Tana Tidung,kabupaten,65,30036
+65.71,6571,Kota Tarakan,kota,65,255310
+71,71,Sulawesi Utara,provinsi,71,2645291
+71.01,7101,Kab. Bolaang Mongondow,kabupaten,71,257378
+71.02,7102,Kab. Minahasa,kabupaten,71,330843
+71.03,7103,Kab. Kepulauan Sangihe,kabupaten,71,135860
+71.04,7104,Kab. Kepulauan Talaud,kabupaten,71,100376
+71.05,7105,Kab. Minahasa Selatan,kabupaten,71,243297
+71.06,7106,Kab. Minahasa Utara,kabupaten,71,229231
+71.07,7109,Kab. Minahasa Tenggara,kabupaten,71,121554
+71.08,7107,Kab. Bolaang Mongondow Utara,kabupaten,71,88002
+71.09,7108,Kab. Kep. Siau Tagulandang Biaro,kabupaten,71,70528
+71.10,7111,Kab. Bolaang Mongondow Timur,kabupaten,71,91344
+71.11,7110,Kab. Bolaang Mongondow Selatan,kabupaten,71,76105
+71.71,7171,Kota Manado,kota,71,459409
+71.72,7172,Kota Bitung,kota,71,216026
+71.73,7173,Kota Tomohon,kota,71,103812
+71.74,7174,Kota Kotamobagu,kota,71,121526
+72,72,Sulawesi Tengah,provinsi,72,3219494
+72.01,7202,Kab. Banggai,kabupaten,72,377804
+72.02,7204,Kab. Poso,kabupaten,72,253350
+72.03,7205,Kab. Donggala,kabupaten,72,318613
+72.04,7206,Kab. Toli-Toli,kabupaten,72,242783
+72.05,7207,Kab. Buol,kabupaten,72,162273
+72.06,7203,Kab. Morowali,kabupaten,72,198968
+72.07,7201,Kab. Banggai Kepulauan,kabupaten,72,130008
+72.08,7208,Kab. Parigi Moutong,kabupaten,72,461576
+72.09,7209,Kab. Tojo Una Una,kabupaten,72,173534
+72.10,7210,Kab. Sigi,kabupaten,72,273460
+72.11,7211,Kab. Banggai Laut,kabupaten,72,77830
+72.12,7212,Kab. Morowali Utara,kabupaten,72,154004
+72.71,7271,Kota Palu,kota,72,395291
+73,73,Sulawesi Selatan,provinsi,73,9528276
+73.01,7301,Kab. Kepulauan Selayar,kabupaten,73,143096
+73.02,7302,Kab. Bulukumba,kabupaten,73,480672
+73.03,7303,Kab. Bantaeng,kabupaten,73,217267
+73.04,7304,Kab. Jeneponto,kabupaten,73,423005
+73.05,7305,Kab. Takalar,kabupaten,73,332863
+73.06,7306,Kab. Gowa,kabupaten,73,825369
+73.07,7307,Kab. Sinjai,kabupaten,73,276269
+73.08,7311,Kab. Bone,kabupaten,73,827372
+73.09,7308,Kab. Maros,kabupaten,73,414406
+73.10,7309,Kab. Pangkajene dan Kepulauan,kabupaten,73,361791
+73.11,7310,Kab. Barru,kabupaten,73,196001
+73.12,7312,Kab. Soppeng,kabupaten,73,241333
+73.13,7313,Kab. Wajo,kabupaten,73,400699
+73.14,7314,Kab. Sidenreng Rappang,kabupaten,73,332560
+73.15,7315,Kab. Pinrang,kabupaten,73,423146
+73.16,7316,Kab. Enrekang,kabupaten,73,234470
+73.17,7317,Kab. Luwu,kabupaten,73,385361
+73.18,7318,Kab. Tana Toraja,kabupaten,73,258934
+73.22,7322,Kab. Luwu Utara,kabupaten,73,335161
+73.24,7325,Kab. Luwu Timur,kabupaten,73,323422
+73.26,7326,Kab. Toraja Utara,kabupaten,73,266513
+73.71,7371,Kota Makassar,kota,73,1482354
+73.72,7372,Kota Parepare,kota,73,163314
+73.73,7373,Kota Palopo,kota,73,182898
+74,74,Sulawesi Tenggara,provinsi,74,2824589
+74.01,7404,Kab. Kolaka,kabupaten,74,257733
+74.02,7403,Kab. Konawe,kabupaten,74,269128
+74.03,7402,Kab. Muna,kabupaten,74,233470
+74.04,7401,Kab. Buton,kabupaten,74,122024
+74.05,7405,Kab. Konawe Selatan,kabupaten,74,332389
+74.06,7406,Kab. Bombana,kabupaten,74,168055
+74.07,7407,Kab. Wakatobi,kabupaten,74,118793
+74.08,7408,Kab. Kolaka Utara,kabupaten,74,143604
+74.09,7410,Kab. Konawe Utara,kabupaten,74,83449
+74.10,7409,Kab. Buton Utara,kabupaten,74,74718
+74.11,7411,Kab. Kolaka Timur,kabupaten,74,130691
+74.12,7412,Kab. Konawe Kepulauan,kabupaten,74,44091
+74.13,7413,Kab. Muna Barat,kabupaten,74,91571
+74.14,7414,Kab. Buton Tengah,kabupaten,74,121745
+74.15,7415,Kab. Buton Selatan,kabupaten,74,102881
+74.71,7471,Kota Kendari,kota,74,366454
+74.72,7472,Kota Bau Bau,kota,74,163793
+75,75,Gorontalo,provinsi,75,1250960
+75.01,7502,Kab. Gorontalo,kabupaten,75,423981
+75.02,7501,Kab. Boalemo,kabupaten,75,152851
+75.03,7504,Kab. Bone Bolango,kabupaten,75,174788
+75.04,7503,Kab. Pohuwato,kabupaten,75,162989
+75.05,7505,Kab. Gorontalo Utara,kabupaten,75,131991
+75.71,7571,Kota Gorontalo,kota,75,204360
+76,76,Sulawesi Barat,provinsi,76,1466741
+76.01,7605,Kab. Pasangkayu,kabupaten,76,183376
+76.02,7604,Kab. Mamuju,kabupaten,76,288382
+76.03,7603,Kab. Mamasa,kabupaten,76,167611
+76.04,7602,Kab. Polewali Mandar,kabupaten,76,492339
+76.05,7601,Kab. Majene,kabupaten,76,190223
+76.06,7606,Kab. Mamuju Tengah,kabupaten,76,144810
+81,81,Maluku,provinsi,81,1935586
+81.01,8103,Kab. Maluku Tengah,kabupaten,81,432361
+81.02,8102,Kab. Maluku Tenggara,kabupaten,81,129169
+81.03,8101,Kab. Kepulauan Tanimbar,kabupaten,81,132337
+81.04,8104,Kab. Buru,kabupaten,81,142347
+81.05,8107,Kab. Seram Bagian Timur,kabupaten,81,140972
+81.06,8106,Kab. Seram Bagian Barat,kabupaten,81,217389
+81.07,8105,Kab. Kepulauan Aru,kabupaten,81,112531
+81.08,8108,Kab. Maluku Barat Daya,kabupaten,81,97020
+81.09,8109,Kab. Buru Selatan,kabupaten,81,81329
+81.71,8171,Kota Ambon,kota,81,359661
+81.72,8172,Kota Tual,kota,81,90470
+82,82,Maluku Utara,provinsi,82,1394231
+82.01,8201,Kab. Halmahera Barat,kabupaten,82,139764
+82.02,8202,Kab. Halmahera Tengah,kabupaten,82,106500
+82.03,8205,Kab. Halmahera Utara,kabupaten,82,206233
+82.04,8204,Kab. Halmahera Selatan,kabupaten,82,258564
+82.05,8203,Kab. Kepulauan Sula,kabupaten,82,100635
+82.06,8206,Kab. Halmahera Timur,kabupaten,82,100473
+82.07,8207,Kab. Pulau Morotai,kabupaten,82,82913
+82.08,8208,Kab. Pulau Taliabu,kabupaten,82,66361
+82.71,8271,Kota Ternate,kota,82,210836
+82.72,8272,Kota Tidore Kepulauan,kota,82,121952
+91,94,Papua,provinsi,91,1102360
+91.03,9403,Kab. Jayapura,kabupaten,91,203772
+91.05,9408,Kab. Kepulauan Yapen,kabupaten,91,116214
+91.06,9409,Kab. Biak Numfor,kabupaten,91,150318
+91.10,9419,Kab. Sarmi,kabupaten,91,45084
+91.11,9420,Kab. Keerom,kabupaten,91,74332
+91.15,9426,Kab. Waropen,kabupaten,91,38840
+91.19,9427,Kab. Supiori,kabupaten,91,27965
+91.20,9428,Kab. Mamberamo Raya,kabupaten,91,41036
+91.71,9471,Kota Jayapura,kota,91,404799
+92,91,Papua Barat,provinsi,92,576255
+92.02,9105,Kab. Manokwari,kabupaten,92,205212
+92.03,9101,Kab. Fak Fak,kabupaten,92,93997
+92.06,9104,Kab. Teluk Bintuni,kabupaten,92,84205
+92.07,9103,Kab. Teluk Wondama,kabupaten,92,47494
+92.08,9102,Kab. Kaimana,kabupaten,92,64938
+92.11,9111,Kab. Manokwari Selatan,kabupaten,92,39026
+92.12,9112,Kab. Pegunungan Arfak,kabupaten,92,41383
+93,95,Papua Selatan,provinsi,93,562220
+93.01,9501,Kab. Merauke,kabupaten,93,255168
+93.02,9502,Kab. Boven Digoel,kabupaten,93,71997
+93.03,9503,Kab. Mappi,kabupaten,93,114153
+93.04,9504,Kab. Asmat,kabupaten,93,120902
+94,96,Papua Tengah,provinsi,94,1369112
+94.01,9604,Kab. Nabire,kabupaten,94,179174
+94.02,9608,Kab. Puncak Jaya,kabupaten,94,220393
+94.03,9605,Kab. Paniai,kabupaten,94,125763
+94.04,9601,Kab. Mimika,kabupaten,94,318679
+94.05,9607,Kab. Puncak,kabupaten,94,178072
+94.06,9602,Kab. Dogiyai,kabupaten,94,116706
+94.07,9606,Kab. Intan Jaya,kabupaten,94,137696
+94.08,9603,Kab. Deiyai,kabupaten,94,92629
+95,97,Papua Pegunungan,provinsi,95,1470518
+95.01,9702,Kab. Jayawijaya,kabupaten,95,276288
+95.02,9708,Kab. Pegunungan Bintang,kabupaten,95,114581
+95.03,9707,Kab. Yahukimo,kabupaten,95,356021
+95.04,9704,Kab. Tolikara,kabupaten,95,252031
+95.05,9705,Kab. Mamberamo Tengah,kabupaten,95,50128
+95.06,9706,Kab. Yalimo,kabupaten,95,105374
+95.07,9703,Kab. Lanny Jaya,kabupaten,95,203922
+95.08,9701,Kab. Nduga,kabupaten,95,112173
+96,92,Papua Barat Daya,provinsi,96,623186
+96.01,9202,Kab. Sorong,kabupaten,96,129669
+96.02,9203,Kab. Sorong Selatan,kabupaten,96,56979
+96.03,9201,Kab. Raja Ampat,kabupaten,96,72865
+96.04,9205,Kab. Tambrauw,kabupaten,96,31041
+96.05,9204,Kab. Maybrat,kabupaten,96,46604
+96.71,9271,Kota Sorong,kota,96,286028

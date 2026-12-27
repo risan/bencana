@@ -1,0 +1,315 @@
+<script setup>
+import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue';
+import { ALL_YEARS, MEASURES, ranksOf, sumOf } from '../lib/disasters.js';
+import { formatNumber, formatShort } from '../lib/format.js';
+import { rampColor, rampColors } from '../lib/map-colors.js';
+import { tipSides, useMap } from '../lib/use-map.js';
+import { useUrlState } from '../lib/use-url-state.js';
+import SegFilter from './SegFilter.vue';
+import '../styles/explorer.css';
+
+const { regions, years, numbers, labels } = defineProps({
+  // { code, name, province, href }
+  regions: { type: Array, required: true },
+  // Newest first.
+  years: { type: Array, required: true },
+  // By region, a list for each year with something: [year, victims, injured, homes]. A doubtful number is null.
+  numbers: { type: Object, required: true },
+  labels: { type: Object, required: true },
+});
+
+const { locale } = labels;
+const BORDERS = { kota: 'regencies', provinsi: 'provinces' };
+const level = ref('kota');
+const measure = ref('victims');
+const year = ref(ALL_YEARS);
+const selected = ref('');
+const search = ref('');
+const borders = shallowRef({});
+// The levels whose borders did not load.
+const failures = ref([]);
+const hovered = ref(null);
+const canvas = ref(null);
+const list = ref(null);
+
+const { theme, noMap } = useMap({
+  canvas,
+  scene: computed(() => scene.value),
+  labels,
+  onHover: hoverMap,
+  onPick: pick,
+});
+const optionsOf = (names, texts) => names.map((value) => ({ value, label: texts[value] }));
+const limits = computed(() => MEASURES[measure.value].limits[level.value][year.value === ALL_YEARS ? 'all' : 'one']);
+const format = (value) => (value === null ? '–' : formatNumber(value, locale));
+const period = computed(() => (year.value === ALL_YEARS ? `${years.at(-1)}–${years[0]}` : year.value));
+const failed = computed(() => !borders.value[level.value] && failures.value.includes(level.value));
+
+function factsOf(code) {
+  const all = numbers[code].map(([of, victims, injured, homes]) => ({ of, victims, injured, homes }));
+
+  if (year.value === ALL_YEARS) {
+    const missing = all.filter((facts) => facts[measure.value] === null).map(({ of }) => of);
+
+    return { ...sumOf(all), missing };
+  }
+
+  return { ...(all.find(({ of }) => String(of) === year.value) ?? sumOf([])), missing: [] };
+}
+
+// All regions of the level with their rank, the most first.
+const ranked = computed(() => {
+  const all = regions
+    .filter(({ code }) => code.includes('.') === (level.value === 'kota'))
+    .map((region) => {
+      const facts = factsOf(region.code);
+
+      return { ...region, facts, value: facts[measure.value] };
+    })
+    .sort((a, b) => b.value - a.value);
+  const ranks = ranksOf(all.map(({ value }) => value));
+
+  return all.map((region, index) => ({ ...region, rank: region.value ? ranks[index] : null }));
+});
+const total = computed(() => sumOf(ranked.value.map(({ facts }) => facts))[measure.value]);
+const rows = computed(() => {
+  const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+
+  return ranked.value.filter(({ name, province }) => {
+    const text = `${name} ${province}`.toLowerCase();
+
+    return words.every((word) => text.includes(word));
+  });
+});
+const scene = computed(() => ({
+  hasDots: false,
+  shapes: borders.value[level.value] ?? [],
+  colors: Object.fromEntries(
+    ranked.value.map(({ code, value }) => [code, rampColor(value, limits.value, theme.value)]),
+  ),
+  cities: [],
+  selected: selected.value,
+}));
+const legend = computed(() =>
+  rampColors(limits.value, theme.value).map((color, index) => ({
+    color,
+    text: index ? formatShort(limits.value[index - 1], locale) : '',
+  })),
+);
+
+async function loadBorders() {
+  const wanted = level.value;
+
+  if (borders.value[wanted]) {
+    return;
+  }
+
+  failures.value = failures.value.filter((name) => name !== wanted);
+
+  try {
+    const { loadBorders: load } = await import('../lib/borders.js');
+    const shapes = await load(BORDERS[wanted]);
+
+    borders.value = { ...borders.value, [wanted]: shapes };
+  } catch (error) {
+    console.warn(error);
+    failures.value = [...failures.value, wanted];
+  }
+}
+
+const target = computed(() => ranked.value.find(({ code }) => code === hovered.value?.code));
+
+function hoverMap(code, point) {
+  if (!code) {
+    hovered.value = null;
+
+    return;
+  }
+
+  hovered.value = { code, sides: tipSides(point, canvas.value), x: point.x, y: point.y };
+}
+
+function pick(code) {
+  hovered.value = null;
+
+  const isKnown = ranked.value.some((region) => region.code === code);
+
+  selected.value = isKnown ? code : '';
+
+  if (isKnown && !rows.value.some((region) => region.code === code)) {
+    search.value = '';
+  }
+}
+
+const inLevel = () => ranked.value.map(({ code }) => code);
+
+useUrlState({
+  tahun: { state: year, allowed: () => years.map(String), initial: () => ALL_YEARS },
+  tingkat: { state: level, allowed: () => Object.keys(BORDERS), initial: () => 'kota' },
+  lihat: { state: measure, allowed: () => Object.keys(MEASURES), initial: () => 'victims' },
+  daerah: { state: selected, allowed: inLevel, initial: () => '' },
+});
+watch(level, () => {
+  if (!inLevel().includes(selected.value)) {
+    selected.value = '';
+  }
+
+  loadBorders();
+});
+// A region that the reader chose on the map can be far down in the list.
+watch(selected, async () => {
+  await nextTick();
+  list.value?.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' });
+});
+onMounted(loadBorders);
+</script>
+
+<template>
+  <div class="map-page" :style="{ '--map-icon-filter': theme === 'dark' ? 'invert(1)' : 'none' }">
+    <section class="map-view" :aria-label="labels.mapLabel">
+      <div ref="canvas" class="map-canvas"></div>
+      <p v-if="noMap" class="map-message">{{ labels.noMap }}</p>
+      <div class="map-card">
+        <SegFilter
+          v-model="measure"
+          :options="optionsOf(Object.keys(MEASURES), labels.measures)"
+          :label="labels.measuresLabel"
+        />
+        <label class="year-pick"
+          >{{ labels.year }}
+          <select v-model="year">
+            <option :value="ALL_YEARS">{{ labels.allYears }}</option>
+            <option v-for="item in years" :key="item" :value="String(item)">{{ item }}</option>
+          </select>
+        </label>
+      </div>
+      <div
+        v-if="hovered && target"
+        :class="['map-tip', hovered.sides]"
+        :style="{ left: `${hovered.x}px`, top: `${hovered.y}px` }"
+      >
+        <span>{{ target.name }}</span>
+        <strong>{{ format(target.value) }}</strong>
+        <span>{{ labels.measures[measure] }}</span>
+      </div>
+      <div class="map-legend">
+        <p>{{ labels.legends[measure] }}, {{ period }}</p>
+        <ol>
+          <li v-for="step in legend" :key="step.color">
+            <span class="swatch" :style="{ background: step.color }"></span>{{ step.text }}
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section class="map-panel" :aria-label="labels.title">
+      <div>
+        <h1 class="page-title">{{ labels.title }}</h1>
+        <p class="lede">{{ labels.lede }}</p>
+      </div>
+      <p v-if="failed" role="alert">
+        {{ labels.failed }} <button class="btn" type="button" @click="loadBorders">{{ labels.retry }}</button>
+      </p>
+      <SegFilter v-model="level" :options="optionsOf(Object.keys(BORDERS), labels.levels)" :label="labels.levelLabel" />
+      <p class="explain">
+        <strong>{{ labels.totals[measure].replace('{count}', format(total)).replace('{period}', period) }}</strong>
+        {{ labels.explain[measure] }}
+      </p>
+      <input v-model="search" type="search" :placeholder="labels.search" :aria-label="labels.search" />
+      <p v-if="!rows.length" role="status">{{ labels.noMatches }}</p>
+      <ol v-else ref="list" class="food-list region-list">
+        <li v-for="region in rows" :key="region.code" :class="{ 'is-selected': region.code === selected }">
+          <button
+            type="button"
+            :aria-expanded="region.code === selected"
+            @click="selected = region.code === selected ? '' : region.code"
+          >
+            <span class="rank">{{ region.rank ?? '–' }}</span>
+            <span
+              >{{ region.name }}<small v-if="level === 'kota'">{{ region.province }}</small
+              ><small v-if="region.value === null">{{ labels.doubtful }}</small
+              ><small v-else-if="region.facts.missing.length"
+                >{{ labels.without }} {{ region.facts.missing.join(', ') }}</small
+              ></span
+            >
+            <strong class="food-price">{{ format(region.value) }}</strong>
+          </button>
+          <div v-if="region.code === selected" class="region-facts">
+            <dl>
+              <div v-for="(label, field) in labels.facts" :key="field">
+                <dt>{{ label }}</dt>
+                <dd>{{ format(region.facts[field]) }}</dd>
+              </div>
+            </dl>
+            <a class="btn" :href="region.href">{{ labels.open }} {{ region.name }}</a>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.swatch {
+  display: block;
+}
+.explain strong {
+  display: block;
+  color: var(--ink);
+}
+.year-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.region-list > li {
+  flex-wrap: wrap;
+  /* On a phone, the header and the menu cover the ends of the screen. */
+  scroll-margin: calc(var(--header-h) + var(--s-2)) 0 80px;
+}
+.region-list button {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+}
+.region-list small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+}
+/* With digits of one width, a comma gets that width too. */
+.region-list .food-price {
+  font-variant-numeric: normal;
+}
+.rank {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.region-facts {
+  flex: 0 0 100%;
+  padding: var(--s-2) 12px var(--s-4) 50px;
+  font-size: var(--fs-sm);
+}
+.region-facts dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3) var(--s-4);
+  margin: 0 0 var(--s-4);
+}
+.region-facts dt {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.region-facts dd {
+  margin: 0;
+  font-weight: var(--fw-strong);
+}
+/* The links of the other lists are icons. */
+.region-facts a {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  min-height: var(--control-h);
+  margin: 0;
+  color: var(--ink);
+  white-space: normal;
+}
+</style>

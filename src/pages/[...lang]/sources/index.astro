@@ -1,0 +1,56 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { doubtful, FIRST_YEAR, LAST_YEAR, regions } from '../../../lib/data.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const period = { start: FIRST_YEAR, end: LAST_YEAR };
+const catalogue = anchor('https://data.bnpb.go.id/dataset/jumlah-kejadian-dan-dampak-bencana-tahun-2023', 'data.bnpb.go.id');
+const licence = anchor('https://creativecommons.org/licenses/by/4.0/', 'CC BY');
+const yearbook = anchor('https://www.bnpb.go.id/storage/app/media/Buletin%20Info%20Bencana/Buku%20Data%20Bencana/Buku%20Data%20Bencana%20Indonesia%202023_compressed.pdf', m.yearbook_link());
+const sukabumi = anchor('https://megapolitan.antaranews.com/berita/332666/sepanjang-2024-terjadi-1488-kejadian-bencana-di-sukabumi', 'Antara');
+const wilayah = anchor('https://wilayah.risanb.com/', 'Wilayah ID');
+const un = anchor('https://unstats.un.org/sdgapi/v1/sdg/Series/Data?seriesCode=VC_DSR_MORT&areaCode=360&pageSize=100', m.un_link());
+const antara = anchor('https://www.antaranews.com/berita/2457653/', 'Antara');
+const desinventar = anchor('https://www.desinventar.net/', 'DesInventar');
+const doubts = doubtful.map((item) => ({ ...item, ...regions.find(({ code }) => code === item.code) })).sort((a, b) => a.year - b.year);
+const bnpb = anchor('https://bnpb.go.id/', 'bnpb.go.id');
+---
+
+<Base title={m.sources_title()} description={m.sources_lede()} section="sources">
+  <h1 class="page-title">{m.sources_title()}</h1>
+  <p class="lede">{m.sources_lede()}</p>
+  <div class="prose">
+    <h2>{m.source_data_title()}</h2>
+    <p set:html={m.source_data({ link: catalogue, licence, ...period })} />
+    <p>{m.source_newer({ next: LAST_YEAR + 1 })}</p>
+    <p set:html={m.source_now({ link: bnpb })} />
+    <h2>{m.source_meaning_title()}</h2>
+    <p>{m.source_victims()}</p>
+    <p>{m.source_injured()}</p>
+    <p>{m.source_homes()}</p>
+    <p>{m.source_zero()}</p>
+    <h2 id="kejadian">{m.source_count_title()}</h2>
+    <p set:html={m.source_count({ link: sukabumi })} />
+    <h2>{m.source_checks_title()}</h2>
+    <p>{m.source_checks()}</p>
+    <p set:html={m.source_compared({ yearbook, un, antara })} />
+    <p>{m.source_same()}</p>
+    <h2 id="ragu">{m.source_doubt_title()}</h2>
+    <p set:html={m.source_doubt({ link: desinventar })} />
+    <p>{m.source_doubt_late()}</p>
+    <ul>
+      {doubts.map((item) => (
+        <li>
+          <a href={localizeHref(`/daerah/${item.slug}/`, locale)}>{item.name}</a>, {item.year}, {(item.field === 'homes' ? m.measure_homes() : m.measure_victims()).toLowerCase()}: {item.reason[locale]}{' '}
+          {item.url && <a href={item.url} rel="noopener">{m.report()}</a>}
+        </li>
+      ))}
+    </ul>
+    <h2>{m.source_regions_title()}</h2>
+    <p set:html={m.source_regions({ link: wilayah })} />
+  </div>
+</Base>

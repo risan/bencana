@@ -1,0 +1,57 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { isProvince, regions } from '../../../lib/data.js';
+import { localePaths, localizeHref } from '../../../lib/i18n.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const hrefOf = ({ slug }) => localizeHref(`/daerah/${slug}/`, locale);
+---
+
+<Base title={m.regions_title()} description={m.regions_lede()} section="regions">
+  <h1 class="page-title">{m.regions_title()}</h1>
+  <p class="lede">{m.regions_lede()}</p>
+  <div class="provinces">
+    {regions.filter(isProvince).map((province) => (
+      <section>
+        <h2><a href={hrefOf(province)}>{province.name}</a></h2>
+        <ul>
+          {regions.filter((region) => !isProvince(region) && region.provinceCode === province.code).map((region) => (
+            <li><a href={hrefOf(region)}>{region.name}</a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .provinces {
+    margin-top: var(--s-5);
+    columns: 260px;
+    column-gap: var(--s-6);
+  }
+
+  section {
+    margin-bottom: var(--s-5);
+  }
+
+  .provinces h2 {
+    margin: 0 0 var(--s-2);
+    font-size: var(--fs-md);
+    break-after: avoid;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 2px 0;
+    font-size: var(--fs-sm);
+  }
+</style>
