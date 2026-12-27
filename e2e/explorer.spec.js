@@ -45,17 +45,27 @@ test('a link opens the same view', async ({ page }) => {
   await expect(page.locator('.is-selected')).toContainText(formatNumber(numbersOf('52', 2018).victims, 'en'));
 });
 
-test('a doubtful number is not in the list, and the page of the region says why', async ({ page }) => {
+test('a corrected number says so, in the list and on the page', async ({ page }) => {
   await open(page, '/?tahun=2016&daerah=33.06');
-  await expect(page.locator('.is-selected')).toContainText('angka diragukan');
-  await expect(page.locator('.is-selected .food-price')).toHaveText('–');
-  await page.getByLabel('Tahun').selectOption('semua');
-  await expect(page.locator('.is-selected')).toContainText('tanpa 2016');
+  await expect(page.locator('.is-selected')).toContainText('dikoreksi: 2016');
+  await expect(page.locator('.is-selected .food-price')).toHaveText('50');
+  await page.getByLabel('Tahun').selectOption('2015');
+  await expect(page.locator('.is-selected')).not.toContainText('dikoreksi');
 
   await open(page, '/daerah/kab-purworejo/');
-  await expect(page.locator('.notice')).toContainText('18 Juni tercatat sebagai banjir');
-  await expect(page.locator('.lede')).toContainText('Tanpa angka yang kami ragukan');
-  await expect(page.getByRole('row', { name: /^2016/ })).toContainText('–');
+  await expect(page.locator('.notice')).toContainText('Meninggal dan hilang: BNPB 110, kami 50.');
+  await expect(page.locator('.figures')).toContainText('(2016)');
+  await expect(page.getByRole('row', { name: /^2016/ })).toContainText('50');
+
+  await open(page, '/en/daerah/kota-semarang/');
+  await expect(page.locator('.figures')).toContainText('Most: 6 (2017, 2022)');
+});
+
+test('the chosen region stays in view when its rank changes', async ({ page }) => {
+  await open(page, '/?daerah=72.71');
+  await page.getByLabel('Tahun').selectOption('2023');
+  await expect(page.locator('.is-selected')).toContainText('Kota Palu');
+  await expect(page.locator('.is-selected')).toBeInViewport();
 });
 
 test('borders that do not load can be tried again', async ({ page }) => {

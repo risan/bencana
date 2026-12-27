@@ -6,6 +6,25 @@ const decode = (text) => text.replaceAll(/&(amp|lt|gt|quot|apos);/g, (_, name) =
 const textsIn = (xml) => [...xml.matchAll(/<t(?: [^>]*)?>([^<]*)<\/t>/g)].map(([, text]) => decode(text)).join('');
 const columnOf = (letters) => [...letters].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0) - 1;
 
+// BNPB saves every value as a shared text. A cell of another kind must not turn into an empty one.
+function valueOf(type, inside, shared) {
+  const value = inside.match(/<v>([^<]*)<\/v>/)?.[1];
+
+  if (value === undefined && !inside.includes('<')) {
+    return '';
+  }
+
+  if (type === 's' && shared[value] !== undefined) {
+    return shared[value];
+  }
+
+  if ((type === undefined || type === 'n') && /^\d+(\.0)?$/.test(value)) {
+    return String(Number(value));
+  }
+
+  throw new Error(`A cell of another kind: ${type} "${inside}"`);
+}
+
 export function readSheet(bytes) {
   const files = unzipSync(bytes);
   const shared = [...strFromU8(files['xl/sharedStrings.xml']).matchAll(/<si>(.*?)<\/si>/gs)].map(([, xml]) =>
@@ -16,12 +35,10 @@ export function readSheet(bytes) {
   return [...sheet.matchAll(/<row [^>]*?(?:\/>|>(.*?)<\/row>)/gs)].map(([, cells = '']) => {
     const row = [];
 
-    for (const [, column, attributes, inside = ''] of cells.matchAll(
-      /<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>(.*?)<\/c>)/gs,
-    )) {
-      const value = inside.match(/<v>([^<]*)<\/v>/)?.[1] ?? '';
+    for (const [, attributes, inside = ''] of cells.matchAll(/<c ([^>]*?)(?:\/>|>(.*?)<\/c>)/gs)) {
+      const column = attributes.match(/\br="([A-Z]+)\d+"/)?.[1];
 
-      row[columnOf(column)] = attributes.includes('t="s"') ? shared[Number(value)] : decode(value);
+      row[columnOf(column ?? '')] = valueOf(attributes.match(/\bt="(\w+)"/)?.[1], inside, shared);
     }
 
     return Array.from(row, (value) => (value ?? '').trim());

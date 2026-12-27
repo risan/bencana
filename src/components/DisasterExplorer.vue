@@ -8,13 +8,15 @@ import { useUrlState } from '../lib/use-url-state.js';
 import SegFilter from './SegFilter.vue';
 import '../styles/explorer.css';
 
-const { regions, years, numbers, labels } = defineProps({
+const { regions, years, numbers, corrections, labels } = defineProps({
   // { code, name, province, href }
   regions: { type: Array, required: true },
   // Newest first.
   years: { type: Array, required: true },
-  // By region, a list for each year with something: [year, victims, injured, homes]. A doubtful number is null.
+  // By region, a list for each year with something: [year, victims, injured, homes].
   numbers: { type: Object, required: true },
+  // The numbers that are not those of the source: { code, year, fields }.
+  corrections: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
 
@@ -41,21 +43,19 @@ const { theme, noMap } = useMap({
 });
 const optionsOf = (names, texts) => names.map((value) => ({ value, label: texts[value] }));
 const limits = computed(() => MEASURES[measure.value].limits[level.value][year.value === ALL_YEARS ? 'all' : 'one']);
-const format = (value) => (value === null ? '–' : formatNumber(value, locale));
+const format = (value) => formatNumber(value, locale);
 const period = computed(() => (year.value === ALL_YEARS ? `${years.at(-1)}–${years[0]}` : year.value));
 const failed = computed(() => !borders.value[level.value] && failures.value.includes(level.value));
 
-function factsOf(code) {
-  const all = numbers[code].map(([of, victims, injured, homes]) => ({ of, victims, injured, homes }));
-
-  if (year.value === ALL_YEARS) {
-    const missing = all.filter((facts) => facts[measure.value] === null).map(({ of }) => of);
-
-    return { ...sumOf(all), missing };
-  }
-
-  return { ...(all.find(({ of }) => String(of) === year.value) ?? sumOf([])), missing: [] };
-}
+const inPeriod = (of) => year.value === ALL_YEARS || String(of) === year.value;
+const factsOf = (code) =>
+  sumOf(
+    numbers[code].filter(([of]) => inPeriod(of)).map(([, victims, injured, homes]) => ({ victims, injured, homes })),
+  );
+const correctedOf = (code) =>
+  corrections
+    .filter((item) => item.code.startsWith(code) && item.fields.includes(measure.value) && inPeriod(item.year))
+    .map((item) => item.year);
 
 // All regions of the level with their rank, the most first.
 const ranked = computed(() => {
@@ -64,7 +64,7 @@ const ranked = computed(() => {
     .map((region) => {
       const facts = factsOf(region.code);
 
-      return { ...region, facts, value: facts[measure.value] };
+      return { ...region, facts, value: facts[measure.value], corrected: correctedOf(region.code) };
     })
     .sort((a, b) => b.value - a.value);
   const ranks = ranksOf(all.map(({ value }) => value));
@@ -139,6 +139,8 @@ function pick(code) {
   if (isKnown && !rows.value.some((region) => region.code === code)) {
     search.value = '';
   }
+
+  showSelected();
 }
 
 const inLevel = () => ranked.value.map(({ code }) => code);
@@ -157,10 +159,12 @@ watch(level, () => {
   loadBorders();
 });
 // A region that the reader chose on the map can be far down in the list.
-watch(selected, async () => {
+async function showSelected() {
   await nextTick();
   list.value?.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' });
-});
+}
+
+watch([selected, year, measure], showSelected);
 onMounted(loadBorders);
 </script>
 
@@ -226,9 +230,8 @@ onMounted(loadBorders);
             <span class="rank">{{ region.rank ?? '–' }}</span>
             <span
               >{{ region.name }}<small v-if="level === 'kota'">{{ region.province }}</small
-              ><small v-if="region.value === null">{{ labels.doubtful }}</small
-              ><small v-else-if="region.facts.missing.length"
-                >{{ labels.without }} {{ region.facts.missing.join(', ') }}</small
+              ><small v-if="region.corrected.length"
+                >{{ labels.corrected }} {{ [...new Set(region.corrected)].join(', ') }}</small
               ></span
             >
             <strong class="food-price">{{ format(region.value) }}</strong>

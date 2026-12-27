@@ -1,6 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { doubtful, FIRST_YEAR, LAST_YEAR, regions } from '../../../lib/data.js';
+import { corrections, FIRST_YEAR, LAST_YEAR, regions } from '../../../lib/data.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import * as m from '../../../paraglide/messages.js';
 
@@ -16,7 +16,7 @@ const wilayah = anchor('https://wilayah.risanb.com/', 'Wilayah ID');
 const un = anchor('https://unstats.un.org/sdgapi/v1/sdg/Series/Data?seriesCode=VC_DSR_MORT&areaCode=360&pageSize=100', m.un_link());
 const antara = anchor('https://www.antaranews.com/berita/2457653/', 'Antara');
 const desinventar = anchor('https://www.desinventar.net/', 'DesInventar');
-const doubts = doubtful.map((item) => ({ ...item, ...regions.find(({ code }) => code === item.code) })).sort((a, b) => a.year - b.year);
+const fixes = corrections.map((item) => ({ ...item, ...regions.find(({ code }) => code === item.code) }));
 const bnpb = anchor('https://bnpb.go.id/', 'bnpb.go.id');
 ---
 
@@ -39,13 +39,13 @@ const bnpb = anchor('https://bnpb.go.id/', 'bnpb.go.id');
     <p>{m.source_checks()}</p>
     <p set:html={m.source_compared({ yearbook, un, antara })} />
     <p>{m.source_same()}</p>
-    <h2 id="ragu">{m.source_doubt_title()}</h2>
-    <p set:html={m.source_doubt({ link: desinventar })} />
-    <p>{m.source_doubt_late()}</p>
+    <h2 id="koreksi">{m.source_fixes_title()}</h2>
+    <p set:html={m.source_fixes({ link: desinventar })} />
+    <p>{m.source_fixes_late()}</p>
     <ul>
-      {doubts.map((item) => (
+      {fixes.map((item) => (
         <li>
-          <a href={localizeHref(`/daerah/${item.slug}/`, locale)}>{item.name}</a>, {item.year}, {(item.field === 'homes' ? m.measure_homes() : m.measure_victims()).toLowerCase()}: {item.reason[locale]}{' '}
+          <a href={localizeHref(`/daerah/${item.slug}/`, locale)}>{item.name}</a>, {item.year}: {item.reason[locale]}{' '}
           {item.url && <a href={item.url} rel="noopener">{m.report()}</a>}
         </li>
       ))}

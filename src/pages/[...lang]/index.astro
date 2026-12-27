@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import DisasterExplorer from '../../components/DisasterExplorer.vue';
-import { FIRST_YEAR, isProvince, LAST_YEAR, numbersOf, regions, years } from '../../lib/data.js';
+import { corrections, FIRST_YEAR, isProvince, LAST_YEAR, numbersOf, regions, years } from '../../lib/data.js';
 import { anchor, localePaths, localizeHref } from '../../lib/i18n.js';
 import * as m from '../../paraglide/messages.js';
 
@@ -14,7 +14,7 @@ const numbers = Object.fromEntries(
     code,
     years
       .map((year) => [year, numbersOf(code, year)])
-      .filter(([, { victims, injured, homes }]) => [victims, injured, homes].some((value) => value !== 0))
+      .filter(([, { victims, injured, homes }]) => victims + injured + homes > 0)
       .map(([year, { victims, injured, homes }]) => [year, victims, injured, homes]),
   ]),
 );
@@ -38,8 +38,7 @@ const labels = {
   allYears: m.all_years(),
   search: m.search_region(),
   noMatches: m.no_matches(),
-  doubtful: m.doubtful_short(),
-  without: m.without_years(),
+  corrected: m.corrected(),
   open: m.open_page(),
   failed: m.load_failed(),
   retry: m.retry(),
@@ -62,6 +61,7 @@ const labels = {
     }))}
     years={years.toReversed()}
     numbers={numbers}
+    corrections={corrections.map(({ code, year, counted }) => ({ code, year, fields: Object.keys(counted) }))}
     labels={labels}
   />
 </Base>

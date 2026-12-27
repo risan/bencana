@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { byName, parseProvince } from './parse.js';
 
-const region = (code, bps, name) => ({ code, bps_code: bps, name, type: 'kabupaten' });
+const region = (code, bps, name) => ({
+  code,
+  bps_code: bps,
+  name,
+  type: 'kabupaten',
+  province_code: code.slice(0, 2),
+});
 const names = byName([
   region('11.01', '1103', 'Kab. Aceh Selatan'),
   region('11.09', '1101', 'Kab. Simeulue'),
@@ -83,4 +89,6 @@ test('a file with something unexpected stops the build', () => {
     () => parse(sheet([good, total]).map((cells) => cells.map((text) => text.replace('Hilang', 'Luka')))),
     /Other columns/,
   );
+  assert.throws(() => parse(sheet([row('1', '1101. MERAUKE', '2', '0'), total])), /Not a new region/);
+  assert.throws(() => parse(sheet([good, row('Total', '', '3', '0'), total])), /Two totals/);
 });

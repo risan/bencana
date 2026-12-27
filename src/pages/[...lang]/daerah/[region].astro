@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { totalOf } from '../../../lib/api.js';
-import { doubtfulIn, eventsOf, FIRST_YEAR, isProvince, LAST_YEAR, numbersOf, regions, years } from '../../../lib/data.js';
+import { correctionsIn, eventsOf, FIRST_YEAR, isProvince, LAST_YEAR, numbersOf, recordsOf, regions, years } from '../../../lib/data.js';
 import { formatNumber } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { icon } from '../../../lib/icons.js';
@@ -12,20 +12,36 @@ export const getStaticPaths = () => localePaths(regions.map(({ slug }) => ({ par
 const locale = Astro.currentLocale ?? 'id';
 const region = regions.find(({ slug }) => slug === Astro.params.region);
 const { name, code, province, population } = region;
-const number = (value) => (value === null ? '–' : formatNumber(value, locale));
-const doubts = doubtfulIn(code);
+const number = (value) => formatNumber(value, locale);
 const nameOf = (other) => regions.find((item) => item.code === other).name;
-const FIELD_NAMES = { victims: m.measure_victims(), homes: m.measure_homes() };
+// Where the site has another number than BNPB.
+const fixes = correctionsIn(code).flatMap(({ code: other, year, counted, reason, url }) => {
+  const { dead, missing, homes_heavy: heavy, homes_medium: medium } = recordsOf(other, year);
+  const before = { victims: dead + missing, homes: heavy + medium };
+
+  return {
+    title: m.correction_title({ name: nameOf(other), year }),
+    changes: Object.entries(counted).map(([field, value]) =>
+      m.correction_change({
+        field: field === 'homes' ? m.measure_homes() : m.measure_victims(),
+        before: number(before[field]),
+        after: number(value),
+      }),
+    ),
+    reason: reason[locale],
+    url,
+  };
+});
 const history = years.toReversed().map((year) => ({ year, ...numbersOf(code, year), events: eventsOf(code, year) }));
 const total = totalOf(code);
-const worst = history.toSorted((a, b) => b.victims - a.victims)[0];
-const highest = { victims: worst.victims, homes: Math.max(...history.map(({ homes }) => homes)) };
+const most = Math.max(...history.map(({ victims }) => victims));
+const worstYears = history.filter(({ victims }) => victims === most).map(({ year }) => year);
+const highest = { victims: most, homes: Math.max(...history.map(({ homes }) => homes)) };
 const period = { start: FIRST_YEAR, end: LAST_YEAR };
-const facts = { name, victims: number(total.victims), homes: number(total.homes), ...period };
-const lede = doubts.length ? m.region_lede_doubtful(facts) : m.region_lede(facts);
+const lede = m.region_lede({ name, victims: number(total.victims), homes: number(total.homes), ...period });
 const mapQuery = new URLSearchParams({ ...(isProvince(region) && { tingkat: 'provinsi' }), daerah: code });
 const figures = [
-  [m.measure_victims(), total.victims, worst.victims ? m.worst_year({ year: worst.year, count: number(worst.victims) }) : ''],
+  [m.measure_victims(), total.victims, most ? m.worst_year({ year: worstYears.toReversed().join(', '), count: number(most) }) : ''],
   [m.measure_injured(), total.injured, ''],
   [m.measure_homes(), total.homes, ''],
   [m.homes_light(), total.light, ''],
@@ -49,12 +65,11 @@ const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
     <a class="btn" href={localizeHref(`/?${mapQuery}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
     <a class="btn" href={`/api/regions/${code}.json`} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />JSON</a>
   </p>
-  {doubts.map((item) => (
+  {fixes.map(({ title, changes, reason, url }) => (
     <p class="notice">
       <span>
-        {m.doubtful_note({ field: FIELD_NAMES[item.field], name: nameOf(item.code), year: item.year })}{' '}
-        {item.reason[locale]}{' '}
-        {item.url && <a href={item.url} rel="noopener">{m.report()}</a>}
+        <strong>{title}</strong>{' '}{changes.join(' ')}{' '}{reason}{' '}
+        {url && <a href={url} rel="noopener">{m.report()}</a>}
       </span>
     </p>
   ))}

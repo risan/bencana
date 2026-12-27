@@ -2,7 +2,8 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
-import { byName, FIELDS, parseProvince } from './parse.js';
+import { FIELDS } from '../src/lib/disasters.js';
+import { byName, parseProvince } from './parse.js';
 import { readSheet } from './xlsx.js';
 
 const regions = parseCsv(readFileSync('data/regions.csv', 'utf8'));

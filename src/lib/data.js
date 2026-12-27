@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { parseCsv } from './csv.js';
-import { sumOf } from './disasters.js';
+import { FIELDS, sumOf } from './disasters.js';
 
 export const DATA_DIR = path.resolve('data');
 const read = (file) => parseCsv(readFileSync(path.join(DATA_DIR, file), 'utf8'));
@@ -29,35 +29,23 @@ export const years = readdirSync(path.join(DATA_DIR, 'disasters'))
 export const FIRST_YEAR = years[0];
 export const LAST_YEAR = years.at(-1);
 
-// The columns of the CSV files, which are the parts of every sum on the site.
-export const FIELDS = [
-  'dead',
-  'missing',
-  'injured',
-  'affected',
-  'displaced',
-  'homes_heavy',
-  'homes_medium',
-  'homes_light',
-  'schools',
-  'clinics',
-  'worship',
-  'public_buildings',
-];
-
 const zero = Object.fromEntries(FIELDS.map((field) => [field, 0]));
 
-// Numbers of BNPB that we do not use, such as a disaster that is there twice. `field` is "victims" or "homes".
-export const doubtful = read('doubtful.csv').map(({ code, year, field, id, en, url }) => ({
+// Where BNPB counted one disaster twice, or is wrong in another way: our own number of victims or homes, and why.
+export const corrections = read('corrections.csv').map(({ code, year, victims, homes, id, en, url }) => ({
   code,
   year: Number(year),
-  field,
+  counted: {
+    ...(victims !== '' && { victims: Number(victims) }),
+    ...(homes !== '' && { homes: Number(homes) }),
+  },
   reason: { id, en },
   url,
 }));
 
-// The doubtful numbers of a region, and for a province those of its cities and regencies.
-export const doubtfulIn = (code) => doubtful.filter((item) => item.code === code || item.code.startsWith(`${code}.`));
+// Those of a region, and for a province those of its cities and regencies.
+export const correctionsIn = (code) =>
+  corrections.filter((item) => item.code === code || item.code.startsWith(`${code}.`));
 
 const tables = new Map(
   years.map((year) => [
@@ -79,7 +67,14 @@ const citiesOf = Map.groupBy(
   (code) => code.slice(0, 2),
 );
 
-// What the site shows. A doubtful number is null, and a province has the sum of the good ones.
+// The numbers of BNPB without our corrections. A province has the sum of its cities and regencies.
+export function recordsIn(code, year) {
+  const records = (citiesOf.get(code) ?? [code]).map((city) => recordsOf(city, year));
+
+  return Object.fromEntries(FIELDS.map((field) => [field, records.reduce((sum, record) => sum + record[field], 0)]));
+}
+
+// What the site shows, with our corrections.
 export function numbersOf(code, year) {
   const cities = citiesOf.get(code);
 
@@ -95,14 +90,14 @@ export function numbersOf(code, year) {
     homes_medium: medium,
     homes_light: light,
   } = recordsOf(code, year);
-  const isGood = (field) => !doubtful.some((item) => item.code === code && item.year === year && item.field === field);
 
   return {
-    victims: isGood('victims') ? dead + missing : null,
+    victims: dead + missing,
     injured,
     // Without light damage, because that often includes homes that were only flooded.
-    homes: isGood('homes') ? heavy + medium : null,
+    homes: heavy + medium,
     light,
+    ...corrections.find((item) => item.code === code && item.year === year)?.counted,
   };
 }
 

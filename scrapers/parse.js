@@ -1,22 +1,8 @@
 // The numbers in one Excel file of BNPB: a province in one year, with a row for each city and regency.
+import { FIELDS } from '../src/lib/disasters.js';
 
-// In the order of the columns after the number, the name and the number of events. BNPB counts events in another way since
+// The headings of FIELDS, after the number, the name and the number of events. BNPB counts events in another way since
 // 2024, and counts one that hits two regencies only once, so we leave that number out.
-export const FIELDS = [
-  'dead',
-  'missing',
-  'injured',
-  'affected',
-  'displaced',
-  'homes_heavy',
-  'homes_medium',
-  'homes_light',
-  'homes_flooded',
-  'schools',
-  'clinics',
-  'worship',
-  'public_buildings',
-];
 const HEADINGS = [
   'Meninggal',
   'Hilang',
@@ -60,6 +46,14 @@ export const byName = (regions) =>
 // Papua had two provinces until 2022, with codes of BPS that are gone today. There, only the name counts.
 const isPapua = (code) => code.startsWith('9');
 
+function isRight(region, number, province) {
+  if (isPapua(province)) {
+    return isPapua(number) && isPapua(region.code);
+  }
+
+  return region.province_code === province && [region.code.replace('.', ''), region.bps_code].includes(number);
+}
+
 function numberOf(text) {
   if (text === '' || text === '-') {
     return 0;
@@ -101,18 +95,18 @@ export function parseProvince(rows, { province, year, names }) {
     }
 
     if (texts.some((text) => /^(total|jumlah)$/i.test(text))) {
+      if (total) {
+        throw new Error(`Two totals for ${province} in ${year}`);
+      }
+
       total = numbersIn(row);
       continue;
     }
 
     const [, number, name] = row[1].match(/^(\d{4})\. (.+)$/) ?? [];
     const region = name && names.get(keyOf(name));
-    const isRight =
-      region &&
-      number.startsWith(province[0] === '9' ? '9' : province) &&
-      (isPapua(region.code) || [region.code.replace('.', ''), region.bps_code].includes(number));
 
-    if (total || !isRight || regions.some(([code]) => code === region.code)) {
+    if (total || !region || !isRight(region, number, province) || regions.some(([code]) => code === region.code)) {
       throw new Error(`Not a new region of ${province}: "${texts.slice(0, 2).join(' ')}"`);
     }
 

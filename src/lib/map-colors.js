@@ -14,5 +14,4 @@ export const rampColors = (limits, theme) => {
   return colors.slice(first, first + limits.length + 1);
 };
 
-export const rampColor = (value, limits, theme) =>
-  value === null ? UNKNOWN[theme] : rampColors(limits, theme)[stepOf(value, limits)];
+export const rampColor = (value, limits, theme) => rampColors(limits, theme)[stepOf(value, limits)];

@@ -8,7 +8,7 @@ from BNPB, the national disaster agency. A sister site of [Wilayah ID](https://w
 | File | Contents |
 | --- | --- |
 | `data/disasters/<year>.csv` | The numbers of BNPB for each city and regency. No row means that nothing was recorded. |
-| `data/doubtful.csv` | Numbers of BNPB that the site does not show or add up, and why |
+| `data/corrections.csv` | Where the site has another number of victims or homes than BNPB, and why |
 | `data/events.csv` | Big disasters that the pages name, each with a source |
 | `data/regions.csv`, `data/borders/` | From Wilayah ID |
 
@@ -21,9 +21,9 @@ Rules that keep the numbers right:
   the Ministry of Home Affairs. The same number is often another region.
 - **No number of events.** BNPB changed how it counts them in 2024, and regions count in their own way.
 - **Homes with light damage are not in the totals**, because they often include homes that were only flooded.
-- **Disasters that are there twice are hidden.** Until 2019, [DesInventar](https://www.desinventar.net/) has every
+- **A disaster that is there twice counts once.** Until 2019, [DesInventar](https://www.desinventar.net/) has every
   disaster of BNPB's database. Two entries of one region within four days, with at least 3 victims each and almost the
-  same number, make the victims of that year doubtful.
+  same number, count once. `data/corrections.csv` has our number, BNPB's stays in `data/disasters/`.
 
 Before a new year goes in, compare its totals with the yearbook of BNPB, and its highest numbers with news reports.
 
