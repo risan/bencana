@@ -165,6 +165,11 @@ function pick(code) {
   showSelected();
 }
 
+function toggle(code) {
+  selected.value = code === selected.value ? '' : code;
+  showSelected();
+}
+
 const inLevel = () => ranked.value.map(({ code }) => code);
 
 useUrlState({
@@ -254,11 +259,7 @@ onMounted(loadBorders);
       <p v-if="!rows.length" role="status">{{ labels.noMatches }}</p>
       <ol v-else ref="list" class="food-list region-list">
         <li v-for="region in rows" :key="region.code" :class="{ 'is-selected': region.code === selected }">
-          <button
-            type="button"
-            :aria-expanded="region.code === selected"
-            @click="selected = region.code === selected ? '' : region.code"
-          >
+          <button type="button" :aria-expanded="region.code === selected" @click="toggle(region.code)">
             <span class="rank">{{ region.rank ?? '–' }}</span>
             <span
               >{{ region.name }}<small v-if="level === 'kota'">{{ region.province }}</small

@@ -120,6 +120,26 @@ test('a link to a region shows the map on a phone', async ({ page }) => {
   await expect(page.locator('.map-card')).toBeInViewport();
 });
 
+test('on a phone, a region that the reader opens in the list shows its details', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await open(page, '/');
+
+  // The last row above the menu.
+  const row = page.locator('.region-list > li').nth(9);
+
+  await row.evaluate((item) => window.scrollBy(0, item.getBoundingClientRect().bottom - window.innerHeight + 60));
+  await row.getByRole('button').click();
+  await expect(async () => {
+    const header = await page.getByRole('banner').boundingBox();
+    const facts = await row.locator('.region-facts').boundingBox();
+    const link = await row.getByRole('link').boundingBox();
+    const menu = await page.locator('.tab-bar').boundingBox();
+
+    expect(facts.y).toBeGreaterThan(header.y + header.height);
+    expect(link.y + link.height).toBeLessThan(menu.y);
+  }).toPass({ timeout: 5000 });
+});
+
 test('borders that do not load can be tried again', async ({ page }) => {
   const borders = /regencies.*json/;
 
