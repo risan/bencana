@@ -39,10 +39,15 @@ test('a year, a measure and a level are in the address', async ({ page }) => {
   await expect(page.locator('.region-list > li').first()).toContainText('Nusa Tenggara Timur');
 });
 
-test('a link opens the same view', async ({ page }) => {
+test('a link opens the same view, and loads the borders once', async ({ page }) => {
+  const borders = [];
+
+  page.on('request', (request) => /provinces.*json/.test(request.url()) && borders.push(request.url()));
   await open(page, '/en/?tahun=2018&tingkat=provinsi&daerah=52');
   await expect(page.locator('.map-legend')).toContainText('People dead and missing, 2018');
   await expect(page.locator('.is-selected')).toContainText(formatNumber(numbersOf('52', 2018).victims, 'en'));
+  await page.waitForLoadState('networkidle');
+  expect(borders).toHaveLength(1);
 });
 
 test('a corrected number says so, in the list and on the page', async ({ page }) => {
@@ -67,6 +72,16 @@ test('the chosen region stays in view when its rank changes', async ({ page }) =
   await page.getByLabel('Tahun').selectOption('2023');
   await expect(page.locator('.is-selected')).toContainText('Kota Palu');
   await expect(page.locator('.is-selected')).toBeInViewport();
+});
+
+test('a link to a region shows the map on a phone', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await open(page, '/?daerah=15.09');
+  await expect(page.locator('.is-selected')).toContainText('Kab. Tebo');
+  await expect(page.locator('.map-card')).toBeInViewport();
+  await page.getByLabel('Tahun').selectOption('2020');
+  await expect(page.locator('.map-legend')).toContainText('2020');
+  await expect(page.locator('.map-card')).toBeInViewport();
 });
 
 test('borders that do not load can be tried again', async ({ page }) => {

@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
 
+env:
+  ASTRO_TELEMETRY_DISABLED: 1
+
 # A new commit makes the run of the one before it useless.
 concurrency:
   group: check-${{ github.ref }}

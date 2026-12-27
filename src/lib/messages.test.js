@@ -45,9 +45,13 @@ test('every used message key exists', () => {
 
 test('both languages use the same placeholders', () => {
   const [en, id] = ['en', 'id'].map((locale) => JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')));
+  // English has a form for one home and another for more.
+  const formsOf = (text) => (typeof text === 'string' ? [text] : Object.values(text[0].match));
   const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
 
   for (const key of load('en')) {
-    assert.deepEqual(placeholders(id[key]), placeholders(en[key]), key);
+    for (const text of formsOf(en[key])) {
+      assert.deepEqual(placeholders(text), placeholders(id[key]), key);
+    }
   }
 });
