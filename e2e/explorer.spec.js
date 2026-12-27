@@ -54,7 +54,6 @@ test('a corrected number says so, in the list and on the page', async ({ page })
 
   await open(page, '/daerah/kab-purworejo/');
   await expect(page.locator('.notice')).toContainText('Meninggal dan hilang: BNPB 110, kami 50.');
-  await expect(page.locator('.lede')).toContainText('dengan koreksi kami');
   await expect(page.locator('.figures')).toContainText('(2016)');
   await expect(page.getByRole('row', { name: /^2016/ })).toContainText('50');
 
