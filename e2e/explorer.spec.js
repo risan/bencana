@@ -42,12 +42,12 @@ test('a year, a measure and a level are in the address', async ({ page }) => {
 test('a link opens the same view, and loads the borders once', async ({ page }) => {
   const borders = [];
 
-  page.on('request', (request) => /provinces.*json/.test(request.url()) && borders.push(request.url()));
+  page.on('response', (response) => /provinces.*json/.test(response.url()) && borders.push(response.status()));
   await open(page, '/en/?tahun=2018&tingkat=provinsi&daerah=52');
   await expect(page.locator('.map-legend')).toContainText('People dead and missing, 2018');
   await expect(page.locator('.is-selected')).toContainText(formatNumber(numbersOf('52', 2018).victims, 'en'));
   await page.waitForLoadState('networkidle');
-  expect(borders).toHaveLength(1);
+  expect(borders).toEqual([200]);
 });
 
 test('a corrected number says so, in the list and on the page', async ({ page }) => {
@@ -92,7 +92,12 @@ test('borders that do not load can be tried again', async ({ page }) => {
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.locator('.region-list > li')).toHaveCount(514);
   await page.unroute(borders);
+
+  const loaded = page.waitForResponse(borders);
+
   await page.getByRole('button', { name: 'Coba lagi' }).click();
+  expect((await loaded).ok()).toBe(true);
+  await page.waitForLoadState('networkidle');
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
