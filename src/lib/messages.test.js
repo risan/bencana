@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import * as m from '../paraglide/messages.js';
 
 const load = (locale) =>
   Object.keys(JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'))).filter((key) => key !== '$schema');
@@ -45,9 +46,21 @@ test('every used message key exists', () => {
 
 test('both languages use the same placeholders', () => {
   const [en, id] = ['en', 'id'].map((locale) => JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')));
+  // English has a form for one home and another for more.
+  const formsOf = (text) => (typeof text === 'string' ? [text] : Object.values(text[0].match));
   const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
 
   for (const key of load('en')) {
-    assert.deepEqual(placeholders(id[key]), placeholders(en[key]), key);
+    for (const text of formsOf(en[key])) {
+      assert.deepEqual(placeholders(text), placeholders(id[key]), key);
+    }
   }
+});
+
+test('English writes one home, and more homes', () => {
+  const ledeOf = (homes) =>
+    m.region_lede({ start: 2013, end: 2023, name: 'Sabang', victims: '1', homes }, { locale: 'en' });
+
+  assert.match(ledeOf('1'), / 1 dead or missing and 1 home with /);
+  assert.match(ledeOf('1,001'), / and 1,001 homes with /);
 });

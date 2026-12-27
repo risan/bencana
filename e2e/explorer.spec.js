@@ -39,10 +39,15 @@ test('a year, a measure and a level are in the address', async ({ page }) => {
   await expect(page.locator('.region-list > li').first()).toContainText('Nusa Tenggara Timur');
 });
 
-test('a link opens the same view', async ({ page }) => {
+test('a link opens the same view, and loads the borders once', async ({ page }) => {
+  const borders = [];
+
+  page.on('response', (response) => /provinces.*json/.test(response.url()) && borders.push(response.status()));
   await open(page, '/en/?tahun=2018&tingkat=provinsi&daerah=52');
   await expect(page.locator('.map-legend')).toContainText('People dead and missing, 2018');
   await expect(page.locator('.is-selected')).toContainText(formatNumber(numbersOf('52', 2018).victims, 'en'));
+  await page.waitForLoadState('networkidle');
+  expect(borders).toEqual([200]);
 });
 
 test('a corrected number says so, in the list and on the page', async ({ page }) => {
@@ -54,6 +59,7 @@ test('a corrected number says so, in the list and on the page', async ({ page })
 
   await open(page, '/daerah/kab-purworejo/');
   await expect(page.locator('.notice')).toContainText('Meninggal dan hilang: BNPB 110, kami 50.');
+  await expect(page.locator('.lede')).toContainText('dengan koreksi kami');
   await expect(page.locator('.figures')).toContainText('(2016)');
   await expect(page.getByRole('row', { name: /^2016/ })).toContainText('50');
 
@@ -68,6 +74,16 @@ test('the chosen region stays in view when its rank changes', async ({ page }) =
   await expect(page.locator('.is-selected')).toBeInViewport();
 });
 
+test('a link to a region shows the map on a phone', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await open(page, '/?daerah=15.09');
+  await expect(page.locator('.is-selected')).toContainText('Kab. Tebo');
+  await expect(page.locator('.map-card')).toBeInViewport();
+  await page.getByLabel('Tahun').selectOption('2020');
+  await expect(page.locator('.map-legend')).toContainText('2020');
+  await expect(page.locator('.map-card')).toBeInViewport();
+});
+
 test('borders that do not load can be tried again', async ({ page }) => {
   const borders = /regencies.*json/;
 
@@ -76,7 +92,12 @@ test('borders that do not load can be tried again', async ({ page }) => {
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.locator('.region-list > li')).toHaveCount(514);
   await page.unroute(borders);
+
+  const loaded = page.waitForResponse(borders);
+
   await page.getByRole('button', { name: 'Coba lagi' }).click();
+  expect((await loaded).ok()).toBe(true);
+  await page.waitForLoadState('networkidle');
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 

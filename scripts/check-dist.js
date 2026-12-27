@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
 import { doorJson, regionJson, yearJson } from '../src/lib/api.js';
-import { regions, years } from '../src/lib/data.js';
+import { correctionsIn, regions, years } from '../src/lib/data.js';
 import { csvOf, FILES } from '../src/lib/downloads.js';
 
 // Cloudflare's free plan allows 20,000 files per deployment and 25 MiB per file.
@@ -65,7 +65,10 @@ if (wrong.length > 0) {
   process.exit(1);
 }
 
-// The card on Wilayah ID and the page that it opens have the same numbers.
+const CORRECTED = { id: 'dengan koreksi kami', en: 'with our corrections' };
+
+// The card on Wilayah ID and the page that it opens have the same numbers, and a search result does not call our
+// corrected numbers those of BNPB.
 for (const region of regions) {
   const { url, figures } = doorJson(region);
 
@@ -81,6 +84,14 @@ for (const region of regions) {
 
     if (missing) {
       console.error(`${address} does not have the ${missing.label.en} of the card on Wilayah ID.`);
+      process.exit(1);
+    }
+
+    const description = page.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
+    const lede = page.match(/<p class="lede"[^>]*>([^<]*)</)?.[1].trim();
+
+    if (description !== lede || lede.includes(CORRECTED[locale]) !== correctionsIn(region.code).length > 0) {
+      console.error(`${address} does not say correctly whether its numbers have our corrections.`);
       process.exit(1);
     }
   }

@@ -64,11 +64,28 @@
   "regions_title": "Disasters in all regions",
   "regions_lede": "Choose a province, city or regency to see its victims and damaged homes in every year.",
   "region_title": "Disasters in {name}",
-  "region_lede": "In {start}–{end}, BNPB recorded {victims} people dead or missing and {homes} homes with heavy or medium damage from disasters in {name}.",
+  "region_lede": [
+    {
+      "declarations": [
+        "input start",
+        "input end",
+        "input name",
+        "input victims",
+        "input homes"
+      ],
+      "selectors": [
+        "homes"
+      ],
+      "match": {
+        "homes=1": "In {start}–{end}, disasters in {name} left {victims} dead or missing and {homes} home with heavy or medium damage, according to BNPB data.",
+        "homes=*": "In {start}–{end}, disasters in {name} left {victims} dead or missing and {homes} homes with heavy or medium damage, according to BNPB data."
+      }
+    }
+  ],
   "region_intro_province": "{link} has {population} people. Its numbers are the sum of all its cities and regencies.",
   "worst_year": "Most: {count} ({year})",
   "history_title": "Year by year",
-  "history_note": "A 0 means that BNPB recorded nothing. Small disasters can be missing. {link}",
+  "history_note": "A 0 means that nothing was recorded in that column, or that we corrected the number to 0. Small disasters can be missing. {link}",
   "door_note": "Disasters {start}–{end}",
   "download_lede": "All numbers as CSV and JSON. Free for everyone, with BNPB named as the source.",
   "csv_year": "Victims and damage in {year}",
@@ -83,7 +100,7 @@
   "source_victims": "“Dead and missing” counts the people who died and the people who were reported missing. Some of the missing may have been found after the data was recorded.",
   "source_injured": "“Injured or ill” also has people who became ill after a disaster, such as with flu in a shelter. So it can be very high.",
   "source_homes": "“Damaged homes” counts homes with heavy and medium damage. Light damage is shown apart, on the page of every region, because it often includes homes that were only flooded. In Rokan Hulu, for example, BNPB has 10,262 homes with light damage in 2023, but reports speak only of flooded homes.",
-  "source_zero": "A 0 means that nothing was recorded. The reports come from the regions, so small disasters can be missing.",
+  "source_zero": "A 0 means that nothing was recorded for that number, or that we corrected it to 0. The reports come from the regions, so small disasters can be missing.",
   "source_count_title": "Why there is no number of events",
   "source_count": "The number of disasters cannot be compared between regions or years. BNPB changed how it records them in 2024. Local governments also count in another way: Kabupaten Sukabumi recorded 1,488 events in 2024 ({link}), and BNPB recorded 37.",
   "source_checks_title": "Checks",
@@ -100,9 +117,27 @@
   "correction_title": "Our correction for {name}, {year}.",
   "correction_change": "{field}: BNPB {before}, we {after}.",
   "csv_corrections": "The numbers of BNPB that we corrected, and why",
-  "download_raw": "The CSV file of each year has the original numbers of BNPB, without our corrections. Those are in corrections.csv. The column homes_flooded is always 0 in 2023, because the files of BNPB do not have it.",
-  "json_fields": "Every region has the original numbers of BNPB, and then victims (dead and missing) and homes (heavy and medium damage) as on this site. When corrected is true, those two have our corrections. Do not add up provinces and regencies: a province already has its cities and regencies.",
+  "download_raw": "The CSV file of each year has the original numbers of BNPB, without our corrections. Those are in corrections.csv. For 2023, every row of BNPB has 0 flooded homes (homes_flooded). That 0 does not mean that no home was flooded.",
+  "json_fields": "Every region has the original numbers of BNPB, and then victims (dead and missing) and homes (heavy and medium damage) as on this site. When corrected is true, those two have our corrections. Do not add up provinces and regencies: a province already has its cities and regencies. A region that is not in the BNPB file of a year has zeros in the JSON.",
   "source_fixes_title": "Numbers that we corrected",
   "source_fixes": "BNPB sometimes recorded one disaster twice, such as once as a flood and once as a landslide. We looked for these in {link}, which has the data of BNPB for each disaster until 2019. We checked regions with two entries within four days, each with at least 3 victims and almost the same number. We count such a disaster once. We corrected two other numbers because they do not fit the news reports or the number of people affected. The totals of provinces and the country use these corrections, so they are a little different from those of BNPB.",
-  "source_fixes_late": "For 2020 and later, we found no data per disaster that a program may download. For those years, we only compared some of the highest numbers of victims with news reports, so some disasters may still be counted twice."
+  "source_fixes_late": "For 2020 and later, we found no data per disaster that a program may download. For those years, we only compared some of the highest numbers of victims with news reports, so some disasters may still be counted twice.",
+  "region_lede_corrected": [
+    {
+      "declarations": [
+        "input start",
+        "input end",
+        "input name",
+        "input victims",
+        "input homes"
+      ],
+      "selectors": [
+        "homes"
+      ],
+      "match": {
+        "homes=1": "In {start}–{end}, disasters in {name} left {victims} dead or missing and {homes} home with heavy or medium damage, according to BNPB data with our corrections.",
+        "homes=*": "In {start}–{end}, disasters in {name} left {victims} dead or missing and {homes} homes with heavy or medium damage, according to BNPB data with our corrections."
+      }
+    }
+  ]
 }

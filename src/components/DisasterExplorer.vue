@@ -97,13 +97,16 @@ const legend = computed(() =>
   })),
 );
 
+const loading = new Set();
+
 async function loadBorders() {
   const wanted = level.value;
 
-  if (borders.value[wanted]) {
+  if (borders.value[wanted] || loading.has(wanted)) {
     return;
   }
 
+  loading.add(wanted);
   failures.value = failures.value.filter((name) => name !== wanted);
 
   try {
@@ -114,6 +117,8 @@ async function loadBorders() {
   } catch (error) {
     console.warn(error);
     failures.value = [...failures.value, wanted];
+  } finally {
+    loading.delete(wanted);
   }
 }
 
@@ -164,7 +169,12 @@ async function showSelected() {
   list.value?.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' });
 }
 
-watch([selected, year, measure], showSelected);
+// On a phone the list is below the map, so this would hide the map that the reader opened.
+watch([selected, year, measure], () => {
+  if (!window.matchMedia('(max-width: 759px)').matches) {
+    showSelected();
+  }
+});
 onMounted(loadBorders);
 </script>
 
