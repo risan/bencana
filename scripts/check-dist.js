@@ -108,7 +108,7 @@ if (!listed.length || String(listed.sort()) !== String(addresses.sort())) {
   process.exit(1);
 }
 
-// Pagepulse counts each page once, without holding up the other scripts, and lists the broken links that lead to a 404 page.
+// PagePatrol counts each page once, without holding up the other scripts, and lists the broken links that lead to a 404 page.
 for (const file of files.filter((name) => name.endsWith('.html'))) {
   const html = readFileSync(file, 'utf8');
   const tags = html.match(/<script[^>]*stats\.risanb\.com[^>]*>/g) ?? [];
@@ -121,7 +121,7 @@ for (const file of files.filter((name) => name.endsWith('.html'))) {
     tags[0].includes('data-missing') !== isMissing ||
     tags[0].includes('data-auto="false"') !== isMissing
   ) {
-    console.error(`${file} does not have the right Pagepulse script.`);
+    console.error(`${file} does not have the right PagePatrol script.`);
     process.exit(1);
   }
 
@@ -132,7 +132,7 @@ for (const file of files.filter((name) => name.endsWith('.html'))) {
   const uncounted = links.find((link) => !link.includes('data-pagepulse-click="Download data"'));
 
   if (uncounted) {
-    console.error(`${file} has a download that Pagepulse does not count: ${uncounted}`);
+    console.error(`${file} has a download that PagePatrol does not count: ${uncounted}`);
     process.exit(1);
   }
 }
