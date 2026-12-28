@@ -31,6 +31,7 @@
   "devDependencies": {
     "@inlang/plugin-message-format": "4.4.0",
     "@playwright/test": "^1.66.1",
+    "cf": "^1.4.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0"
   }
