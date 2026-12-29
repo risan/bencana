@@ -1,8 +1,10 @@
 ---
+import EarthquakeTable from '../../../components/EarthquakeTable.astro';
 import Sumatra2025 from '../../../components/Sumatra2025.astro';
 import Base from '../../../layouts/Base.astro';
 import { periodLabel, totalOf } from '../../../lib/api.js';
 import { correctionsIn, doubtsIn, eventsOf, FIRST_YEAR, isProvince, LAST_HOMES_YEAR, LAST_YEAR, numbersOf, recordsIn, recordsOf, regions, years } from '../../../lib/data.js';
+import { mostFelt, quakesNear } from '../../../lib/earthquakes.js';
 import { formatNumber } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { icon } from '../../../lib/icons.js';
@@ -39,6 +41,7 @@ const history = years.toReversed().map((year) => ({
   damaged: recordsIn(code, year).homes_damaged,
   events: eventsOf(code, year),
 }));
+const quakes = quakesNear(code);
 const total = totalOf(code);
 const most = Math.max(...history.map(({ victims }) => victims));
 const worstYears = history.filter(({ victims }) => victims === most).map(({ year }) => year);
@@ -128,6 +131,12 @@ const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
     </table>
   </div>
   <p class="muted small note" set:html={m.history_note({ link: anchor(localizeHref('/sources/', locale), m.sources_title()) })} />
+  <h2 id="gempa">{m.earthquakes_near_title()}</h2>
+  <p class="muted small note">
+    {quakes.length ? m.earthquakes_near({ count: number(quakes.length), name }) : m.earthquakes_none({ name })}{' '}
+    <Fragment set:html={m.earthquakes_rule({ link: anchor(localizeHref('/sources/#gempa', locale), m.sources_title()) })} />
+  </p>
+  {quakes.length > 0 && <EarthquakeTable quakes={mostFelt(quakes, 10)} />}
 </Base>
 
 <style>

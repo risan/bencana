@@ -89,14 +89,14 @@
   "history_title": "Year by year",
   "history_note": "A 0 means that nothing was recorded in that column, or that we corrected the number to 0. Small disasters can be missing. {link}",
   "door_note": "Disasters {start}–{end}",
-  "download_lede": "All numbers as CSV and JSON. Free for everyone, with BNPB named as the source.",
+  "download_lede": "All numbers as CSV, and those of BNPB as JSON too. Free for everyone, with the source named: BNPB, or the USGS, Global CMT and ISC-GEM for earthquakes.",
   "csv_year": "Victims and damage in {year}",
   "csv_events": "The big disasters named on the pages of the regions, with their sources",
   "json_year": "The numbers of all regions in one year",
   "sources_lede": "Where the numbers come from, what they mean, and how we check them.",
   "source_data_title": "Data",
-  "source_data": "All numbers come from the National Disaster Management Agency (BNPB), through its open data catalogue: {link} and the files of {newer}. The licence is {licence} for 2013–2023, and {odbl} for 2024. Our files with numbers of 2024 have the {odbl} licence too. The data covers {start} to {end}.",
-  "source_newer": "The years from {next} are not here yet. We add a year only after its numbers are checked.",
+  "source_data": "The numbers of victims and damage come from the National Disaster Management Agency (BNPB), through its open data catalogue: {link} and the files of {newer}. The licence is {licence} for 2013–2023, and {odbl} for 2024. Our files with numbers of 2024 have the {odbl} licence too. The data covers {start} to {end}.",
+  "source_newer": "Victims and damage from {next} on are not here yet. We add a year only after its numbers are checked.",
   "sumatra_2025": "The floods and landslides in Aceh, Sumatera Utara and Sumatera Barat in late November 2025 are not here yet, because our data ends in {year}. Until 3 February 2026, BNPB counted 1,204 dead and 140 missing ({link}).",
   "source_now": "This site is not for a disaster that is happening now. For that, see {link}.",
   "source_meaning_title": "What the numbers mean",
@@ -151,7 +151,42 @@
   "source_compared_2024": "For 2024, the number of dead (540) is exactly the same as in {un}. There, 65 are missing and 11,557 injured, a little more than in the files of BNPB (63 and 11,531). BNPB also has files per province. Their sums fit, except for 50 homes, 2,693 affected and 65 displaced people that move between Jakarta and Jawa Barat. We use the numbers per city and regency.",
   "source_doubts_title": "Numbers that we doubt",
   "csv_doubts": "Numbers of BNPB that look wrong, but that we did not change",
-  "download_2024": "For 2024, the columns for heavy, medium and light damage, flooded homes and public_buildings are empty, because BNPB does not give these numbers or counts something else. The column homes_damaged has all damaged homes. Files with numbers of 2024 have the ODbL licence.",
+  "download_2024": "For 2024, the columns for heavy, medium and light damage, flooded homes and public_buildings are empty, because BNPB does not give these numbers or counts something else. The column homes_damaged has all damaged homes. Files with numbers of BNPB for 2024 have the ODbL licence.",
   "doubtful": "may be wrong",
-  "source_checks_2024": "For 2024, all cities and regencies together must be equal to the national total, for every kind of disaster."
+  "source_checks_2024": "For 2024, all cities and regencies together must be equal to the national total, for every kind of disaster.",
+  "nav_earthquakes": "Earthquakes",
+  "earthquakes_title": "Strong earthquakes in Indonesia",
+  "earthquakes_lede": "{count} earthquakes near Indonesia since {start}, from the catalogue of the USGS.",
+  "earthquakes_now": "This page is updated once a day and is not a warning service. For an earthquake that just happened and for tsunami warnings, see {link}.",
+  "earthquakes_newest": "The newest",
+  "earthquakes_strongest": "The strongest since {start}",
+  "earthquakes_near_title": "The earthquakes that shook it most",
+  "earthquakes_near": [
+    {
+      "declarations": [
+        "input count",
+        "input name"
+      ],
+      "selectors": [
+        "count"
+      ],
+      "match": {
+        "count=1": "{name} had {count} earthquake nearby since 1973.",
+        "count=*": "{name} had {count} earthquakes nearby since 1973. The table has those with the strongest shaking, estimated from magnitude, distance and depth. Aftershocks that shook it less are not in it."
+      }
+    }
+  ],
+  "earthquakes_none": "{name} had no such earthquake nearby since 1973.",
+  "earthquakes_rule": "What counts: magnitude 5 or more within 100 km, or 7 or more within 300 km. {link}",
+  "col_date": "Date (Jakarta time)",
+  "col_magnitude": "Magnitude",
+  "col_depth": "Depth",
+  "col_distance": "Distance",
+  "col_nearest": "Nearest region",
+  "csv_earthquakes": "Earthquakes near Indonesia since 1973, magnitude 5 or more",
+  "download_earthquakes": "In earthquakes.csv, the time is UTC. Rows with the source “usgs” are free to use, with the USGS named. Rows with “isc-gem” have the licence CC BY-SA 3.0. The column magnitude_source says who measured the magnitude, with the codes of the USGS: “hrv” and “gcmt” are Global CMT.",
+  "source_earthquakes_title": "Earthquakes",
+  "source_earthquakes": "The earthquakes come from the catalogue of the {usgs}, since 1973, and are updated once a day. {cmt} measured about a quarter of the magnitudes. For a few earthquakes, the catalogue has the numbers of {iscgem} ({licence}). Only earthquakes that an expert has reviewed are here.",
+  "source_earthquakes_near": "An earthquake counts as near a region when its magnitude is 5 or more and its centre is at most 100 km from the border of the region. For magnitude 7 or more, the limit is 300 km, because such an earthquake can do damage from far away.",
+  "source_earthquakes_limits": "The order on the page of each region is an estimate of the shaking, with the formula of Allen, Wald and Worden (2012). It does not know the ground or the length of the fault, so the real shaking can be different. Earthquakes up to 30 days before or after a stronger one in the same place are not in the table, unless they shook the region more. The numbers of {link} can also be a little different, because it has other stations and another method."
 }

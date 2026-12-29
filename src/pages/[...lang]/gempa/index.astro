@@ -1,0 +1,31 @@
+---
+import EarthquakeTable from '../../../components/EarthquakeTable.astro';
+import Base from '../../../layouts/Base.astro';
+import { FIRST_QUAKE_YEAR, quakes, strongest } from '../../../lib/earthquakes.js';
+import { formatNumber } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const period = { start: FIRST_QUAKE_YEAR, end: quakes.at(-1).time.getUTCFullYear() };
+const lede = m.earthquakes_lede({ count: formatNumber(quakes.length, locale), start: FIRST_QUAKE_YEAR });
+---
+
+<Base title={m.earthquakes_title()} description={lede} section="earthquakes" period={period}>
+  <h1 class="page-title">{m.earthquakes_title()}</h1>
+  <p class="lede">{lede}</p>
+  <p class="muted small" set:html={m.earthquakes_rule({ link: anchor(localizeHref('/sources/#gempa', locale), m.sources_title()) })} />
+  <p class="notice"><span set:html={m.earthquakes_now({ link: anchor('https://www.bmkg.go.id/', 'BMKG') })} /></p>
+  <h2>{m.earthquakes_newest()}</h2>
+  <EarthquakeTable quakes={quakes.slice(-20).toReversed()} />
+  <h2>{m.earthquakes_strongest({ start: FIRST_QUAKE_YEAR })}</h2>
+  <EarthquakeTable quakes={strongest(quakes, 20)} />
+</Base>
+
+<style>
+  .notice {
+    margin: var(--s-4) 0 0;
+  }
+</style>

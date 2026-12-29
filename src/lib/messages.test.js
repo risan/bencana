@@ -64,3 +64,10 @@ test('English writes one home, and more homes', () => {
   assert.match(ledeOf('1'), / 1 dead or missing\. .* 1 home had /);
   assert.match(ledeOf('1,001'), / 1,001 homes had /);
 });
+
+test('English writes one earthquake, and more earthquakes', () => {
+  const textOf = (count) => m.earthquakes_near({ name: 'Sabang', count }, { locale: 'en' });
+
+  assert.equal(textOf('1'), 'Sabang had 1 earthquake nearby since 1973.');
+  assert.match(textOf('21'), /^Sabang had 21 earthquakes nearby/);
+});

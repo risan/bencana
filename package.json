@@ -7,6 +7,7 @@
   },
   "scripts": {
     "scrape": "node scrapers/download.js && node scrapers/build.js",
+    "scrape:earthquakes": "node scrapers/earthquakes.js",
     "dev": "astro dev",
     "build": "astro build && node scripts/check-dist.js",
     "pretest": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy globalVariable baseLocale --silent",

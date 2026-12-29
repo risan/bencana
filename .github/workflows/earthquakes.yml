@@ -1,0 +1,46 @@
+name: Earthquakes
+
+on:
+  schedule:
+    # 04:40 in Jakarta.
+    - cron: '40 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ASTRO_TELEMETRY_DISABLED: 1
+
+concurrency:
+  group: earthquakes
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      - run: npm ci
+      - run: npm run scrape:earthquakes
+      - run: npm test
+      # Cloudflare builds the site after the push.
+      - name: Commit the new earthquakes
+        run: |
+          if git diff --quiet -- data/earthquakes.csv; then
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/earthquakes.csv
+          git commit -m "Update earthquakes $(date -u +%F)"
+          # Fails when main has a newer commit, because these tests did not see it. The next run has the same data.
+          git push origin HEAD:main
