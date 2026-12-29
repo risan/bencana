@@ -57,4 +57,9 @@ npm test
 npm run build && npm run test:e2e
 ```
 
+Visits and errors in the browser go to [PagePatrol](https://github.com/risan/pagepatrol), the site owner's own server. Errors
+go there only from the live site, and PagePatrol accepts visits only from it. A build of `main` in Workers Builds uploads the
+source maps with the build secret `OOOPS_UPLOAD_TOKEN`, and every build deletes them. Do not edit `src/vendor/ooops`: a test
+compares it with its `manifest.json`.
+
 The design is shared with the sister sites: the list of equal files is in the README of [wilayah-id](https://github.com/risan/wilayah-id#deployment).

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import vue from '@astrojs/vue';
 import { defineConfig } from 'astro/config';
+import { publishMaps } from './src/vendor/ooops/upload-maps.mjs';
 
 const SITE = 'https://bencana.risanb.com';
 
@@ -36,6 +37,14 @@ const sitemap = {
   },
 };
 
+// Only `main` in Workers Builds uploads the source maps. Every build deletes them, because they are not public.
+const sourceMaps = {
+  name: 'source-maps',
+  hooks: {
+    'astro:build:done': ({ dir }) => publishMaps(fileURLToPath(dir)),
+  },
+};
+
 // Astro does not translate newer JavaScript and CSS for browsers. The map has some that iPhones only read since iOS 16.4,
 // and so has every rule for a phone screen. The iPhone 7 and older ones stop at iOS 15.
 const OLDER_PHONES = ['ios15.4', 'chrome100'];
@@ -51,8 +60,9 @@ export default defineConfig({
   site: SITE,
   output: 'static',
   build: { concurrency: 1 },
-  integrations: [vue({ appEntrypoint: '/src/lib/vue-app.js' }), englishNotFoundPage, sitemap],
+  integrations: [vue({ appEntrypoint: '/src/lib/vue-app.js' }), englishNotFoundPage, sitemap, sourceMaps],
   vite: {
+    environments: { client: { build: { sourcemap: 'hidden' } } },
     plugins: [
       olderPhones,
       paraglideVitePlugin({
