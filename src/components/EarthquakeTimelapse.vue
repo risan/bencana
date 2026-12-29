@@ -132,6 +132,8 @@ function toggle() {
     last = performance.now();
     frame = requestAnimationFrame(step);
   } else {
+    // To the end of the month on the slider, so that a month always has the same earthquakes.
+    month.value = Math.ceil(month.value);
     draw();
   }
 }
@@ -149,6 +151,13 @@ function point(event) {
   tip.value = quakeAt(quakes.value.slice(0, count.value), place, width.value) ?? null;
 }
 
+// A finger that moves scrolls the page. Only its tap, which is a click, points at an earthquake.
+function hover(event) {
+  if (event.pointerType !== 'touch') {
+    point(event);
+  }
+}
+
 // After a tap, the finger leaves too, and the text must stay.
 function leave(event) {
   if (event.pointerType !== 'touch') {
@@ -159,10 +168,11 @@ function leave(event) {
 async function load() {
   hasFailed.value = false;
   // Not AbortSignal.timeout(), which older phones do not have.
-  request = new AbortController();
+  const attempt = new AbortController();
+  const { signal } = attempt;
+  const timer = setTimeout(() => attempt.abort(), LOAD_MS);
 
-  const { signal } = request;
-  const timer = setTimeout(() => request.abort(), LOAD_MS);
+  request = attempt;
 
   try {
     const loadQuakes = async () => {
@@ -184,6 +194,8 @@ async function load() {
   } catch (error) {
     console.warn(error);
     hasFailed.value = true;
+    // When one of the two fails, the other one must not go on.
+    attempt.abort();
   } finally {
     clearTimeout(timer);
   }
@@ -213,8 +225,8 @@ onBeforeUnmount(() => {
         ref="canvas"
         role="img"
         :aria-label="labels.map"
-        @pointermove="point"
-        @pointerdown="point"
+        @pointermove="hover"
+        @click="point"
         @pointerleave="leave"
       ></canvas>
       <p v-if="hasFailed" class="timelapse-failed" role="alert">
@@ -222,8 +234,12 @@ onBeforeUnmount(() => {
       </p>
       <p
         v-if="tip"
-        :class="['timelapse-tip', { 'is-left': tip.x > width / 2, 'is-above': tip.y > width / ASPECT / 2 }]"
-        :style="{ left: `${tip.x}px`, top: `${tip.y}px` }"
+        class="timelapse-tip"
+        :style="{
+          left: `${tip.x}px`,
+          top: `${tip.y}px`,
+          transform: `translate(${(-100 * tip.x) / width}%, ${tip.y > width / ASPECT / 2 ? 'calc(-100% - 12px)' : '12px'})`,
+        }"
       >
         <strong>{{ textOf(tip.quake).title }}</strong>
         <span>{{ textOf(tip.quake).rest }}</span>
@@ -323,13 +339,13 @@ canvas {
   align-items: center;
   justify-content: center;
 }
+/* It moves left by the part of the map that is left of the point, so it never sticks out. */
 .timelapse-tip {
   position: absolute;
   z-index: 1;
   display: grid;
   width: max-content;
   max-width: 220px;
-  margin: 10px;
   padding: var(--s-3) 10px;
   border: 1px solid var(--rule-strong);
   border-radius: var(--r-2);
@@ -342,15 +358,6 @@ canvas {
 .timelapse-tip strong {
   color: var(--ink);
   font-size: var(--fs-base);
-}
-.timelapse-tip.is-left {
-  transform: translateX(calc(-100% - 20px));
-}
-.timelapse-tip.is-above {
-  transform: translateY(calc(-100% - 20px));
-}
-.timelapse-tip.is-left.is-above {
-  transform: translate(calc(-100% - 20px), calc(-100% - 20px));
 }
 .timelapse-bar {
   display: flex;

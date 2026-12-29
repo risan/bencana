@@ -36,6 +36,13 @@ const labels = {
   <p class="notice"><span set:html={m.earthquakes_now({ link: anchor('https://www.bmkg.go.id/', 'BMKG') })} /></p>
   <h2>{m.timelapse_title()}</h2>
   <p class="muted timelapse-lede">{m.timelapse_lede()}</p>
+  {/* When a script of the map does not load, the map cannot say so itself. An empty address is this page again. */}
+  <p id="timelapse-failed" role="alert" hidden>{m.load_failed()} <a class="btn" href="">{m.retry()}</a></p>
+  <script is:inline>
+    document.addEventListener('astro:hydration-error', () => {
+      document.getElementById('timelapse-failed').hidden = false;
+    });
+  </script>
   <EarthquakeTimelapse client:visible labels={labels} />
   <h2>{m.earthquakes_newest()}</h2>
   <EarthquakeTable quakes={quakes.slice(-20).toReversed()} />
