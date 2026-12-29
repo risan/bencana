@@ -220,6 +220,66 @@ test('the newest earthquakes come first, in both languages', async ({ page }) =>
   }
 });
 
+test('the animated map plays, stops, and goes to a month', async ({ page }) => {
+  await open(page, '/gempa/');
+
+  const count = page.locator('.timelapse dd').first();
+  const strongestText = page.locator('.timelapse dd').last();
+  const slider = page.getByRole('slider', { name: 'Bulan' });
+  const numberOf = async () => Number((await count.textContent()).replaceAll('.', ''));
+
+  // All of them, before it plays.
+  await expect(count).toHaveText(formatNumber(quakes.length, 'id'));
+
+  // December 2004, and one month back with the keyboard.
+  await slider.fill(String((2004 - 1973) * 12 + 12));
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Des 2004');
+  await expect(strongestText).toHaveText('M 9,1 26 Des 2004, dekat Kab. Simeulue');
+  await slider.press('ArrowLeft');
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Nov 2004');
+  await expect(strongestText).not.toContainText('9,1');
+
+  const atNovember = await numberOf();
+
+  await page.getByRole('button', { name: 'Putar' }).click();
+  await expect.poll(numberOf).toBeGreaterThan(atNovember);
+  await page.getByRole('button', { name: 'Jeda' }).click();
+
+  const atPause = await numberOf();
+
+  await page.waitForTimeout(300);
+  expect(await numberOf()).toBe(atPause);
+
+  // At the end, it starts again from the first year.
+  await slider.press('End');
+  await expect(count).toHaveText(formatNumber(quakes.length, 'id'));
+  await page.getByRole('button', { name: 'Putar' }).click();
+  await expect(slider).toHaveAttribute('aria-valuetext', /197\d/);
+});
+
+test('the animated map names the earthquake under the pointer', async ({ page }) => {
+  await open(page, '/en/gempa/');
+
+  const canvas = page.locator('.timelapse canvas');
+
+  await expect(page.getByRole('button', { name: 'Play' })).toBeEnabled();
+  await canvas.scrollIntoViewIfNeeded();
+
+  const box = await canvas.boundingBox();
+
+  // South of Java there are earthquakes everywhere.
+  await page.mouse.move(box.x + box.width * 0.33, box.y + box.height * 0.82);
+  await expect(page.locator('.timelapse-tip')).toContainText(/M \d\.\d.*near .*Depth \d+ km/);
+});
+
+test('the animated map can be loaded again after an error', async ({ page }) => {
+  await page.route('**/gempa/timelapse.json', (route) => route.abort(), { times: 1 });
+  await open(page, '/gempa/');
+  await page.getByRole('button', { name: 'Coba lagi' }).click();
+  await expect(page.getByRole('button', { name: 'Putar' })).toBeEnabled();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
 test('the earthquakes can be downloaded', async ({ page, request }) => {
   await page.goto('/download/');
   await expect(page.getByRole('link', { name: 'earthquakes.csv' })).toHaveAttribute('href', '/csv/earthquakes.csv');

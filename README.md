@@ -40,6 +40,9 @@ public domain. Rows with the source `isc-gem` are from the [ISC-GEM catalogue](h
 licence CC BY-SA 3.0. `magnitude_source` has the code of who measured the magnitude; `hrv` and `gcmt` are
 [Global CMT](https://www.globalcmt.org/).
 
+The animated map on `/gempa/` reads `/gempa/timelapse.json`, a small copy of this file that the build makes
+(`src/lib/timelapse.js`).
+
 The run uses an answer only when it has as many earthquakes as the USGS counts, every row is complete, and hardly any
 earthquake that we already have is missing. Otherwise it fails, and the site keeps the old file.
 
