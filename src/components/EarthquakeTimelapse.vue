@@ -466,6 +466,7 @@ input::-moz-range-thumb {
   align-items: center;
 }
 i {
+  flex: none;
   width: 10px;
   height: 10px;
   border-radius: 50%;
