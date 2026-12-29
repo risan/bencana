@@ -147,6 +147,9 @@ test('a correction lowers the number of BNPB, for the region and its province', 
     }
   }
 
+  // The flood of Sentani in 2019: the last report of BNPB has 105 dead and 17 missing.
+  assert.equal(numbersOf('91.03', 2019).victims, 105 + 17);
+
   // Jawa Timur in 2017: only Pacitan has a correction.
   const raw = recordsIn('35', 2017);
 

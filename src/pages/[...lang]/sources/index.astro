@@ -1,4 +1,5 @@
 ---
+import Sumatra2025 from '../../../components/Sumatra2025.astro';
 import Base from '../../../layouts/Base.astro';
 import { corrections, doubts, FIRST_YEAR, LAST_YEAR, regions } from '../../../lib/data.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
@@ -29,6 +30,7 @@ const bnpb = anchor('https://bnpb.go.id/', 'bnpb.go.id');
     <h2>{m.source_data_title()}</h2>
     <p set:html={m.source_data({ link: catalogue, newer, licence, odbl, ...period })} />
     <p>{m.source_newer({ next: LAST_YEAR + 1 })}</p>
+    <Sumatra2025 />
     <p set:html={m.source_now({ link: bnpb })} />
     <h2>{m.source_meaning_title()}</h2>
     <p>{m.source_victims()}</p>

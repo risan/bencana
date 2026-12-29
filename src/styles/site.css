@@ -19,6 +19,6 @@ main.wrap h2 {
 .bar > span {
   display: block;
   height: 100%;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 var(--r-1) var(--r-1) 0;
   background: var(--accent);
 }

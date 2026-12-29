@@ -42,3 +42,5 @@ npm run dev
 npm test
 npm run build && npm run test:e2e
 ```
+
+The design is shared with the sister sites: the list of equal files is in the README of [wilayah-id](https://github.com/risan/wilayah-id#deployment).

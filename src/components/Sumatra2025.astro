@@ -1,0 +1,10 @@
+---
+// The biggest disaster after our last year. It goes away by itself when the data has 2025.
+import { LAST_YEAR } from '../lib/data.js';
+import { anchor } from '../lib/i18n.js';
+import * as m from '../paraglide/messages.js';
+
+const url = 'https://nu.or.id/nasional/korban-banjir-dan-longsor-aceh-sumatra-capai-1-204-jiwa-bnpb-kebut-huntara-AyRvs';
+---
+
+{LAST_YEAR < 2025 && <p class="notice"><span set:html={m.sumatra_2025({ year: LAST_YEAR, link: anchor(url, 'NU Online') })} /></p>}

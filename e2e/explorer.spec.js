@@ -1,7 +1,7 @@
 import { doorJson, totalOf } from '../src/lib/api.js';
 import { numbersOf, regions } from '../src/lib/data.js';
 import { formatNumber } from '../src/lib/format.js';
-import { expect, PHONE, test } from './fixtures.js';
+import { checkSelect, choose, expect, PHONE, test } from './fixtures.js';
 
 // Before the scripts start, a choice does nothing.
 async function open(page, path) {
@@ -30,7 +30,7 @@ test('the list ranks the regions, and a search finds one', async ({ page }) => {
 
 test('a year, a measure and a level are in the address', async ({ page }) => {
   await open(page, '/');
-  await page.getByLabel('Tahun').selectOption('2021');
+  await choose(page.getByLabel('Tahun'), '2021');
   await page.getByRole('button', { name: 'Rumah rusak' }).click();
   await page.getByRole('button', { name: 'Provinsi', exact: true }).click();
   await expect(page).toHaveURL('/?tahun=2021&lihat=homes&tingkat=provinsi');
@@ -54,7 +54,7 @@ test('a corrected number says so, in the list and on the page', async ({ page })
   await open(page, '/?tahun=2016&daerah=33.06');
   await expect(page.locator('.is-selected')).toContainText('dikoreksi: 2016');
   await expect(page.locator('.is-selected .food-price')).toHaveText('50');
-  await page.getByLabel('Tahun').selectOption('2015');
+  await choose(page.getByLabel('Tahun'), '2015');
   await expect(page.locator('.is-selected')).not.toContainText('dikoreksi');
 
   await open(page, '/daerah/kab-purworejo/');
@@ -72,8 +72,14 @@ test('2024 has victims, but no homes to compare', async ({ page }) => {
   await expect(page.locator('.is-selected .food-price')).toHaveText('30');
   await expect(page.locator('.is-selected dl > div', { hasText: 'Rumah rusak' })).toContainText('–');
   await page.getByRole('button', { name: 'Rumah rusak' }).click();
-  await expect(page.getByLabel('Tahun')).toHaveValue('semua');
-  await expect(page.getByLabel('Tahun').locator('option')).toHaveCount(12);
+  await expect(page.getByLabel('Tahun')).toHaveText('Semua');
+  await page.getByLabel('Tahun').click();
+  await expect(page.getByRole('option')).toHaveText([
+    'Semua',
+    ...Array.from({ length: 11 }, (_, index) => String(2023 - index)),
+  ]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
   await expect(page.locator('.map-legend')).toContainText('2013–2023');
 
   await open(page, '/?tahun=2024&lihat=homes');
@@ -99,13 +105,13 @@ test('all years keep their victims next to the homes, and a doubtful number says
     await expect(fact('Luka atau sakit')).toContainText('mungkin salah');
   }
 
-  await page.getByLabel('Tahun').selectOption('2023');
+  await choose(page.getByLabel('Tahun'), '2023');
   await expect(fact('Luka atau sakit')).not.toContainText('mungkin salah');
 });
 
 test('the chosen region stays in view when its rank changes', async ({ page }) => {
   await open(page, '/?daerah=72.71');
-  await page.getByLabel('Tahun').selectOption('2023');
+  await choose(page.getByLabel('Tahun'), '2023');
   await expect(page.locator('.is-selected')).toContainText('Kota Palu');
   await expect(page.locator('.is-selected')).toBeInViewport();
 });
@@ -115,7 +121,7 @@ test('a link to a region shows the map on a phone', async ({ page }) => {
   await open(page, '/?daerah=15.09');
   await expect(page.locator('.is-selected')).toContainText('Kab. Tebo');
   await expect(page.locator('.map-card')).toBeInViewport();
-  await page.getByLabel('Tahun').selectOption('2020');
+  await choose(page.getByLabel('Tahun'), '2020');
   await expect(page.locator('.map-legend')).toContainText('2020');
   await expect(page.locator('.map-card')).toBeInViewport();
 });
@@ -189,4 +195,21 @@ test('a base map that never answers does not keep the map empty', async ({ page 
   await page.route('https://tiles.openfreemap.org/**', () => {});
   await page.goto('/');
   await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 8000 });
+});
+
+test('the list of years works with the keyboard and with a click of a screen reader', async ({ page }) => {
+  await open(page, '/');
+  await checkSelect(page.getByLabel('Tahun'), 'Tahun');
+  await expect(page).toHaveURL(/tahun=2014/);
+});
+
+test('only the provinces of the flood of 2025 say that its victims are not in the numbers yet', async ({ page }) => {
+  for (const [path, count] of [
+    ['/daerah/aceh/', 1],
+    ['/en/daerah/sumatera-barat/', 1],
+    ['/daerah/jawa-barat/', 0],
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('.notice', { hasText: '2025' })).toHaveCount(count);
+  }
 });
