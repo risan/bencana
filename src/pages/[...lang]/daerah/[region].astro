@@ -1,4 +1,5 @@
 ---
+import Sumatra2025 from '../../../components/Sumatra2025.astro';
 import Base from '../../../layouts/Base.astro';
 import { periodLabel, totalOf } from '../../../lib/api.js';
 import { correctionsIn, doubtsIn, eventsOf, FIRST_YEAR, isProvince, LAST_HOMES_YEAR, LAST_YEAR, numbersOf, recordsIn, recordsOf, regions, years } from '../../../lib/data.js';
@@ -71,6 +72,7 @@ const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
     <a class="btn" href={localizeHref(`/?${mapQuery}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
     <a class="btn" href={`/api/regions/${code}.json`} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />JSON</a>
   </p>
+  {['11', '12', '13'].includes(region.provinceCode ?? code) && <Sumatra2025 />}
   {fixes.map(({ title, changes, reason, url }) => (
     <p class="notice">
       <span>
@@ -140,7 +142,7 @@ const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
     overflow: hidden;
     margin: var(--s-4) 0 0;
     border: 1px solid var(--rule);
-    border-radius: 8px;
+    border-radius: var(--r-2);
     background: var(--rule);
   }
 

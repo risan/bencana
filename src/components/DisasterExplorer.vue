@@ -6,6 +6,7 @@ import { rampColor, rampColors } from '../lib/map-colors.js';
 import { tipSides, useMap } from '../lib/use-map.js';
 import { useUrlState } from '../lib/use-url-state.js';
 import SegFilter from './SegFilter.vue';
+import SelectBox from './SelectBox.vue';
 import '../styles/explorer.css';
 
 const { regions, years, lastHomesYear, numbers, corrections, doubts, labels } = defineProps({
@@ -49,6 +50,10 @@ const optionsOf = (names, texts) => names.map((value) => ({ value, label: texts[
 const limits = computed(() => MEASURES[measure.value].limits[level.value][year.value === ALL_YEARS ? 'all' : 'one']);
 const format = (value) => (value === null ? '–' : formatNumber(value, locale));
 const shownYears = computed(() => years.filter((item) => measure.value !== 'homes' || item <= lastHomesYear));
+const yearOptions = computed(() => [
+  { value: ALL_YEARS, label: labels.allYears },
+  ...shownYears.value.map((item) => ({ value: String(item), label: String(item) })),
+]);
 const period = computed(() => (year.value === ALL_YEARS ? `${years.at(-1)}–${shownYears.value[0]}` : year.value));
 const failed = computed(() => !borders.value[level.value] && failures.value.includes(level.value));
 
@@ -207,7 +212,7 @@ onMounted(loadBorders);
 
 <template>
   <div class="map-page" :style="{ '--map-icon-filter': theme === 'dark' ? 'invert(1)' : 'none' }">
-    <section class="map-view" :aria-label="labels.mapLabel">
+    <div class="map-view">
       <div ref="canvas" class="map-canvas"></div>
       <p v-if="noMap" class="map-message">{{ labels.noMap }}</p>
       <div class="map-card">
@@ -216,13 +221,7 @@ onMounted(loadBorders);
           :options="optionsOf(Object.keys(MEASURES), labels.measures)"
           :label="labels.measuresLabel"
         />
-        <label class="year-pick"
-          >{{ labels.year }}
-          <select v-model="year">
-            <option :value="ALL_YEARS">{{ labels.allYears }}</option>
-            <option v-for="item in shownYears" :key="item" :value="String(item)">{{ item }}</option>
-          </select>
-        </label>
+        <SelectBox id="year" v-model="year" :label="labels.year" :options="yearOptions" is-inline />
       </div>
       <div
         v-if="hovered && target"
@@ -241,7 +240,7 @@ onMounted(loadBorders);
           </li>
         </ol>
       </div>
-    </section>
+    </div>
     <section class="map-panel" :aria-label="labels.title">
       <div>
         <h1 class="page-title">{{ labels.title }}</h1>
@@ -295,11 +294,6 @@ onMounted(loadBorders);
   display: block;
   color: var(--ink);
 }
-.year-pick {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-3);
-}
 .region-list > li {
   flex-wrap: wrap;
   /* On a phone, the header and the menu cover the ends of the screen. */
@@ -311,7 +305,7 @@ onMounted(loadBorders);
 .region-list small {
   display: block;
   color: var(--muted);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
 }
 /* With digits of one width, a comma gets that width too. */
 .region-list .food-price {
