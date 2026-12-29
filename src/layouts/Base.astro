@@ -10,7 +10,7 @@ import { icon } from '../lib/icons.js';
 import PageData from './PageData.astro';
 import * as m from '../paraglide/messages.js';
 
-const { title, description = m.site_description(), section, indexable = true, isWide = false, missing = false, alternatePath, zips } = Astro.props;
+const { title, description = m.site_description(), section, indexable = true, isWide = false, missing = false, alternatePath, zips, period = { start: FIRST_YEAR, end: LAST_YEAR } } = Astro.props;
 
 const locale = Astro.currentLocale ?? 'id';
 const pagePath = unlocalizedPath(Astro.url.pathname);
@@ -31,6 +31,7 @@ const LANGUAGE_NAMES = { en: 'English', id: 'Bahasa Indonesia' };
 const CREDITS = [
   ['Badan Nasional Penanggulangan Bencana (BNPB)', 'https://data.bnpb.go.id/'],
   ['U.S. Geological Survey (USGS)', 'https://earthquake.usgs.gov/'],
+  ['Global CMT', 'https://www.globalcmt.org/'],
   ['ISC-GEM', 'https://doi.org/10.31905/d808b825'],
   ['Wilayah ID', 'https://wilayah.risanb.com/'],
 ];
@@ -95,7 +96,7 @@ const themeLabel = (mode) => m.theme_label({ mode });
           ))}
         </nav>
         <div class="header-actions">
-          <span class="site-freshness">{m.freshness({ start: FIRST_YEAR, end: LAST_YEAR })}</span>
+          <span class="site-freshness">{m.freshness(period)}</span>
           <button
             class="icon-btn theme-toggle"
             type="button"

@@ -55,6 +55,15 @@ const downloads = [
   ...regions.map((region) => [`api/regions/${region.code}.json`, JSON.stringify(regionJson(region))]),
   ...regions.map((region) => [`api/wilayah/${region.code}.json`, JSON.stringify(doorJson(region))]),
 ];
+
+// Every file of `data/` that readers are promised, also when somebody takes one out of FILES.
+for (const name of ['regions', 'earthquakes', 'events', 'corrections', 'doubts']) {
+  if (!FILES.includes(name) || !zip[`bencana/${name}.csv`]) {
+    console.error(`${name}.csv cannot be downloaded.`);
+    process.exit(1);
+  }
+}
+
 const wrong = [
   ...downloads.filter(([file, text]) => readFileSync(path.join(DIST_DIR, file), 'utf8') !== text),
   ...FILES.filter((name) => strFromU8(zip[`bencana/${name}.csv`] ?? new Uint8Array()) !== csvOf(name)),

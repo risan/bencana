@@ -37,7 +37,11 @@ Rules that keep the numbers right:
 [USGS](https://earthquake.usgs.gov/fdsnws/event/1/), and `-- --all` gets all since 1973. A
 [workflow](.github/workflows/earthquakes.yml) runs it every day and commits the changes. The data of the USGS is in the
 public domain. Rows with the source `isc-gem` are from the [ISC-GEM catalogue](https://doi.org/10.31905/d808b825), with the
-licence CC BY-SA 3.0.
+licence CC BY-SA 3.0. `magnitude_source` has the code of who measured the magnitude; `hrv` and `gcmt` are
+[Global CMT](https://www.globalcmt.org/).
+
+The run uses an answer only when it has as many earthquakes as the USGS counts, every row is complete, and hardly any
+earthquake that we already have is missing. Otherwise it fails, and the site keeps the old file.
 
 Before a new year goes in, compare its totals with the yearbook of BNPB, and its highest numbers with news reports.
 

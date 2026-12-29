@@ -1,7 +1,12 @@
 import { doorJson, totalOf } from '../src/lib/api.js';
 import { numbersOf, regions } from '../src/lib/data.js';
+import { mostFelt, quakes, quakesNear } from '../src/lib/earthquakes.js';
 import { formatNumber } from '../src/lib/format.js';
+import { intlLocale } from '../src/lib/i18n.js';
 import { checkSelect, choose, expect, PHONE, test } from './fixtures.js';
+
+const dayOf = ({ time }, locale) =>
+  new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'medium', timeZone: 'Asia/Jakarta' }).format(time);
 
 // Before the scripts start, a choice does nothing.
 async function open(page, path) {
@@ -186,12 +191,42 @@ test('the earthquakes link to the nearest region, which has its own list', async
   await expect(page.getByRole('heading', { name: 'Gempa yang paling mengguncang' })).toBeVisible();
   await expect(page.getByRole('row', { name: /26 Des 2004/ })).toContainText('44 km');
 
-  // Not the strongest ones nearby, but the one that did the damage.
-  await open(page, '/daerah/kab-cianjur/');
-  await expect(page.getByRole('table').nth(1).getByRole('row').nth(1)).toContainText('21 Nov 2022');
+  // Not the strongest ones nearby first, but the most felt.
+  const [felt] = mostFelt(quakesNear('32.03'), 1);
 
-  await open(page, '/en/daerah/kab-bintan/');
-  await expect(page.getByText('Kab. Bintan had no such earthquake nearby since 1973.')).toBeVisible();
+  await open(page, '/daerah/kab-cianjur/');
+  await expect(page.getByRole('table').nth(1).getByRole('row').nth(1)).toContainText(dayOf(felt, 'id'));
+  await expect(page.getByRole('row', { name: /21 Nov 2022/ })).toContainText('5,6');
+
+  const calm = regions.find(({ code }) => quakesNear(code).length === 0);
+
+  await open(page, `/en/daerah/${calm.slug}/`);
+  await expect(page.getByText(`${calm.name} had no such earthquake nearby since 1973.`)).toBeVisible();
+});
+
+test('the newest earthquakes come first, in both languages', async ({ page }) => {
+  for (const [path, locale] of [
+    ['/gempa/', 'id'],
+    ['/en/gempa/', 'en'],
+  ]) {
+    await open(page, path);
+    await expect(page.locator('.site-freshness')).toContainText(`1973–${quakes.at(-1).time.getUTCFullYear()}`);
+    await expect(page.getByRole('table').first().locator('tbody td:first-child')).toHaveText(
+      quakes
+        .slice(-20)
+        .toReversed()
+        .map((quake) => dayOf(quake, locale)),
+    );
+  }
+});
+
+test('the earthquakes can be downloaded', async ({ page, request }) => {
+  await page.goto('/download/');
+  await expect(page.getByRole('link', { name: 'earthquakes.csv' })).toHaveAttribute('href', '/csv/earthquakes.csv');
+
+  const csv = await (await request.get('/csv/earthquakes.csv')).text();
+
+  expect(csv.trim().split('\n')).toHaveLength(quakes.length + 1);
 });
 
 test('nothing is wider than a phone', async ({ page }) => {
@@ -209,6 +244,13 @@ test('nothing is wider than a phone', async ({ page }) => {
   ]) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(PHONE.width);
+
+    // A table that scrolls on its own does not make the page wider.
+    if (path.includes('/gempa/')) {
+      for (const table of await page.locator('.table-scroll').all()) {
+        expect(await table.evaluate((box) => box.scrollWidth - box.clientWidth), path).toBe(0);
+      }
+    }
   }
 });
 

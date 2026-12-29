@@ -30,7 +30,7 @@ export const quakesNear = (code) =>
 
 // The shaking on the scale of Mercalli, estimated from the distance to the source: Allen, Wald and Worden (2012), "Intensity
 // attenuation for active crustal regions", with the numbers of its form for the hypocentre, as in OpenQuake.
-function shakingOf({ magnitude, depth, km }) {
+export function shakingOf({ magnitude, depth, km }) {
   const distance = Math.hypot(depth, km);
   const size = -0.209 + 2.042 * Math.exp(magnitude - 5);
   const loss = 1.402 * Math.log(Math.hypot(distance, size)) - (distance > 50 ? 0.078 * Math.log(distance / 50) : 0);
@@ -54,7 +54,7 @@ const isAftershock = (quake, main) =>
   Math.abs(main.time - quake.time) <= SERIES_MS &&
   kmBetween(quake, main) <= 10 ** (0.1238 * main.magnitude + 0.983);
 
-// Without the weaker earthquakes just before or after a stronger one in the same place. Those would fill the table.
+// Without the aftershocks that shook the region less than their main earthquake. Those would fill the table.
 export function mostFelt(list, count) {
   const felt = [];
 
@@ -63,7 +63,7 @@ export function mostFelt(list, count) {
       break;
     }
 
-    if (!list.some((main) => isAftershock(quake, main))) {
+    if (!felt.some((main) => isAftershock(quake, main))) {
       felt.push(quake);
     }
   }

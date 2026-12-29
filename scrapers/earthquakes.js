@@ -9,65 +9,99 @@ import { parseCsv, toCsv } from '../src/lib/csv.js';
 import { regionsNear } from '../src/lib/distance.js';
 
 const FILE = 'data/earthquakes.csv';
-const API = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
+const API = 'https://earthquake.usgs.gov/fdsnws/event/1';
 // Its network of stations covers the whole world since then.
 const FIRST_YEAR = 1973;
 const YEARS_PER_REQUEST = 4;
-const HEADER = ['id', 'time', 'lat', 'lng', 'depth_km', 'magnitude', 'source'];
+const HEADER = ['id', 'time', 'lat', 'lng', 'depth_km', 'magnitude', 'source', 'magnitude_source'];
 // The data of the USGS itself is in the public domain. For a few earthquakes it shows those of ISC-GEM, which are CC BY-SA 3.0.
-const SOURCES = { us: 'usgs', official: 'usgs', iscgem: 'isc-gem', iscgemsup: 'isc-gem' };
+const NETWORKS = ['us', 'official', 'iscgem', 'iscgemsup'];
+const MIN_MAGNITUDE = 5;
+const BOX = { south: -14, north: 9, west: 92, east: 144.5 };
 
-export function readQuakes(text) {
-  return parseCsv(text)
-    .filter(({ net, status }) => SOURCES[net] && status === 'reviewed')
-    .map(({ id, time, latitude, longitude, depth, mag, net }) => ({
+const isBetween = (text, low, high) => text?.trim() && Number(text) >= low && Number(text) <= high;
+
+const isValid = ({ id, time, latitude, longitude, depth, mag, net, status, locationSource, magSource }) =>
+  /^\w+$/.test(id) &&
+  /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z$/.test(time) &&
+  !Number.isNaN(Date.parse(time)) &&
+  isBetween(latitude, BOX.south, BOX.north) &&
+  isBetween(longitude, BOX.west, BOX.east) &&
+  isBetween(depth, -10, 800) &&
+  isBetween(mag, MIN_MAGNITUDE, 10) &&
+  [net, status, locationSource, magSource].every(Boolean);
+
+// `count` is what the USGS says that the answer must have. One wrong row means that the whole answer cannot be trusted.
+export function readQuakes(text, count) {
+  const rows = parseCsv(text);
+  const wrong = rows.find((row) => !isValid(row));
+
+  if (wrong) {
+    throw new Error(`A row of the USGS is not as expected: ${JSON.stringify(wrong)}`);
+  }
+
+  if (rows.length !== count || new Set(rows.map(({ id }) => id)).size !== count) {
+    throw new Error(`The USGS has ${count} earthquakes, and its answer ${rows.length}.`);
+  }
+
+  return rows
+    .filter(({ net, status }) => NETWORKS.includes(net) && status === 'reviewed')
+    .map(({ id, time, latitude, longitude, depth, mag, net, locationSource, magSource }) => ({
       id,
       time: `${time.slice(0, 19)}Z`,
       lat: Number(latitude),
       lng: Number(longitude),
       depth_km: Math.round(Number(depth)),
       magnitude: Number(mag),
-      source: SOURCES[net],
+      // Any part of ISC-GEM keeps its licence.
+      source: [net, locationSource, magSource].some((name) => name.startsWith('iscgem')) ? 'isc-gem' : 'usgs',
+      magnitude_source: magSource,
     }))
     .filter((quake) => regionsNear(quake).length > 0);
 }
 
-// The new rows replace the old ones from `year` on. Far fewer than before means that the answer was not complete.
+// The new rows replace the old ones from `year` on. The USGS removes one now and then, but never many at once.
 export function mergeQuakes(old, fresh, year) {
   const isKept = ({ time }) => Number(time.slice(0, 4)) < year;
-  const replaced = old.filter((quake) => !isKept(quake)).length;
+  const ids = new Set(fresh.map(({ id }) => id));
+  const replaced = old.filter((quake) => !isKept(quake));
+  const missing = replaced.filter(({ id }) => !ids.has(id)).length;
 
-  if (fresh.length === 0 || fresh.length < replaced * 0.9) {
-    throw new Error(`Only ${fresh.length} earthquakes since ${year}, and ${replaced} before.`);
+  if (fresh.length === 0 || missing > Math.max(3, replaced.length * 0.02)) {
+    throw new Error(`${missing} of the ${replaced.length} earthquakes since ${year} are not in the new answer.`);
   }
 
   return [...old.filter(isKept), ...fresh].sort((a, b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id));
 }
 
+async function ask(method, query) {
+  const response = await fetch(`${API}/${method}?${query}`, { signal: AbortSignal.timeout(60_000) });
+
+  if (!response.ok) {
+    throw new Error(`USGS ${method}: ${response.status}`);
+  }
+
+  return response.text();
+}
+
 async function get(start, end) {
   const query = new URLSearchParams({
-    format: 'csv',
     eventtype: 'earthquake',
-    minmagnitude: '5',
-    minlatitude: '-14',
-    maxlatitude: '9',
-    minlongitude: '92',
-    maxlongitude: '144.5',
-    starttime: `${start}-01-01`,
-    endtime: `${end}-01-01`,
+    minmagnitude: MIN_MAGNITUDE,
+    minlatitude: BOX.south,
+    maxlatitude: BOX.north,
+    minlongitude: BOX.west,
+    maxlongitude: BOX.east,
+    starttime: start,
+    endtime: end,
     orderby: 'time-asc',
   });
 
   for (let attempt = 1; ; attempt += 1) {
     try {
-      const response = await fetch(`${API}?${query}`, { signal: AbortSignal.timeout(60_000) });
-      const text = await response.text();
+      const count = Number(await ask('count', `format=text&${query}`));
 
-      if (!response.ok || !text.startsWith('time,latitude,longitude,depth,mag,')) {
-        throw new Error(`USGS ${start}: ${response.status}`);
-      }
-
-      return text;
+      return readQuakes(await ask('query', `format=csv&${query}`), count);
     } catch (error) {
       if (attempt === 4) {
         throw error;
@@ -79,12 +113,16 @@ async function get(start, end) {
 }
 
 async function run() {
-  const nextYear = new Date().getUTCFullYear() + 1;
+  // Only whole days, so that the count and the answer are about the same time.
+  const today = new Date().toISOString().slice(0, 10);
+  const nextYear = Number(today.slice(0, 4)) + 1;
   const firstYear = process.argv.includes('--all') ? FIRST_YEAR : nextYear - 2;
   const fresh = [];
 
   for (let year = firstYear; year < nextYear; year += YEARS_PER_REQUEST) {
-    fresh.push(...readQuakes(await get(year, Math.min(year + YEARS_PER_REQUEST, nextYear))));
+    const end = year + YEARS_PER_REQUEST;
+
+    fresh.push(...(await get(`${year}-01-01`, end < nextYear ? `${end}-01-01` : today)));
   }
 
   const old = existsSync(FILE) ? parseCsv(readFileSync(FILE, 'utf8')) : [];

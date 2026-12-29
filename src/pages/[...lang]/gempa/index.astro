@@ -9,10 +9,11 @@ import * as m from '../../../paraglide/messages.js';
 export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'id';
+const period = { start: FIRST_QUAKE_YEAR, end: quakes.at(-1).time.getUTCFullYear() };
 const lede = m.earthquakes_lede({ count: formatNumber(quakes.length, locale), start: FIRST_QUAKE_YEAR });
 ---
 
-<Base title={m.earthquakes_title()} description={lede} section="earthquakes">
+<Base title={m.earthquakes_title()} description={lede} section="earthquakes" period={period}>
   <h1 class="page-title">{m.earthquakes_title()}</h1>
   <p class="lede">{lede}</p>
   <p class="muted small" set:html={m.earthquakes_rule({ link: anchor(localizeHref('/sources/#gempa', locale), m.sources_title()) })} />

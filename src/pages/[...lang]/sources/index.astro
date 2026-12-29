@@ -22,6 +22,7 @@ const desinventar = anchor('https://www.desinventar.net/', 'DesInventar');
 const withRegion = (item) => ({ ...item, ...regions.find(({ code }) => code === item.code) });
 const usgs = anchor('https://earthquake.usgs.gov/fdsnws/event/1/', 'U.S. Geological Survey (USGS)');
 const iscgem = anchor('https://doi.org/10.31905/d808b825', 'ISC-GEM');
+const globalCmt = anchor('https://www.globalcmt.org/', 'Global CMT');
 const shareAlike = anchor('https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 3.0');
 const bmkg = anchor('https://www.bmkg.go.id/', 'BMKG');
 const bnpb = anchor('https://bnpb.go.id/', 'bnpb.go.id');
@@ -68,7 +69,7 @@ const bnpb = anchor('https://bnpb.go.id/', 'bnpb.go.id');
       ))}
     </ul>
     <h2 id="gempa">{m.source_earthquakes_title()}</h2>
-    <p set:html={m.source_earthquakes({ usgs, iscgem, licence: shareAlike })} />
+    <p set:html={m.source_earthquakes({ usgs, cmt: globalCmt, iscgem, licence: shareAlike })} />
     <p>{m.source_earthquakes_near()}</p>
     <p set:html={m.source_earthquakes_limits({ link: bmkg })} />
     <h2>{m.source_regions_title()}</h2>
