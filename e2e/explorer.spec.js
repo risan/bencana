@@ -1,7 +1,7 @@
 import { doorJson, totalOf } from '../src/lib/api.js';
 import { numbersOf, regions } from '../src/lib/data.js';
 import { formatNumber } from '../src/lib/format.js';
-import { choose, expect, PHONE, test } from './fixtures.js';
+import { checkSelect, choose, expect, PHONE, test } from './fixtures.js';
 
 // Before the scripts start, a choice does nothing.
 async function open(page, path) {
@@ -74,8 +74,12 @@ test('2024 has victims, but no homes to compare', async ({ page }) => {
   await page.getByRole('button', { name: 'Rumah rusak' }).click();
   await expect(page.getByLabel('Tahun')).toHaveText('Semua');
   await page.getByLabel('Tahun').click();
-  await expect(page.getByRole('option')).toHaveCount(12);
+  await expect(page.getByRole('option')).toHaveText([
+    'Semua',
+    ...Array.from({ length: 11 }, (_, index) => String(2023 - index)),
+  ]);
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
   await expect(page.locator('.map-legend')).toContainText('2013–2023');
 
   await open(page, '/?tahun=2024&lihat=homes');
@@ -191,4 +195,21 @@ test('a base map that never answers does not keep the map empty', async ({ page 
   await page.route('https://tiles.openfreemap.org/**', () => {});
   await page.goto('/');
   await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 8000 });
+});
+
+test('the list of years works with the keyboard and with a click of a screen reader', async ({ page }) => {
+  await open(page, '/');
+  await checkSelect(page.getByLabel('Tahun'), 'Tahun');
+  await expect(page).toHaveURL(/tahun=2014/);
+});
+
+test('only the provinces of the flood of 2025 say that its victims are not in the numbers yet', async ({ page }) => {
+  for (const [path, count] of [
+    ['/daerah/aceh/', 1],
+    ['/en/daerah/sumatera-barat/', 1],
+    ['/daerah/jawa-barat/', 0],
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('.notice', { hasText: '2025' })).toHaveCount(count);
+  }
 });

@@ -179,7 +179,9 @@ const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
   }
 
   .event {
-    display: block;
+    display: flex;
+    align-items: center;
+    min-height: 24px;
     font-weight: var(--fw-body);
     font-size: var(--fs-xs);
   }

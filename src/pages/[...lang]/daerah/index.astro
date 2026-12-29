@@ -54,7 +54,7 @@ const hrefOf = ({ slug }) => localizeHref(`/daerah/${slug}/`, locale);
     font-size: var(--fs-sm);
   }
 
-  li a {
+  :is(h2, li) a {
     display: inline-flex;
     align-items: center;
     min-height: 24px;
