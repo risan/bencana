@@ -1,7 +1,8 @@
 ---
+import EarthquakeTimelapse from '../../../components/EarthquakeTimelapse.vue';
 import EarthquakeTable from '../../../components/EarthquakeTable.astro';
 import Base from '../../../layouts/Base.astro';
-import { FIRST_QUAKE_YEAR, quakes, strongest } from '../../../lib/earthquakes.js';
+import { FIRST_QUAKE_YEAR, LAST_QUAKE_YEAR, quakes, strongest } from '../../../lib/earthquakes.js';
 import { formatNumber } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import * as m from '../../../paraglide/messages.js';
@@ -9,8 +10,23 @@ import * as m from '../../../paraglide/messages.js';
 export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'id';
-const period = { start: FIRST_QUAKE_YEAR, end: quakes.at(-1).time.getUTCFullYear() };
+const period = { start: FIRST_QUAKE_YEAR, end: LAST_QUAKE_YEAR };
 const lede = m.earthquakes_lede({ count: formatNumber(quakes.length, locale), start: FIRST_QUAKE_YEAR });
+const labels = {
+  locale,
+  map: m.timelapse_map(),
+  play: m.timelapse_play(),
+  pause: m.timelapse_pause(),
+  month: m.timelapse_month(),
+  count: m.timelapse_count(),
+  strongest: m.timelapse_strongest(),
+  near: m.timelapse_near({ name: '{name}' }),
+  bars: m.timelapse_bars({ year: '{year}', count: '{count}' }),
+  magnitude: m.col_magnitude(),
+  depth: m.col_depth(),
+  failed: m.load_failed(),
+  retry: m.retry(),
+};
 ---
 
 <Base title={m.earthquakes_title()} description={lede} section="earthquakes" period={period}>
@@ -18,6 +34,16 @@ const lede = m.earthquakes_lede({ count: formatNumber(quakes.length, locale), st
   <p class="lede">{lede}</p>
   <p class="muted small" set:html={m.earthquakes_rule({ link: anchor(localizeHref('/sources/#gempa', locale), m.sources_title()) })} />
   <p class="notice"><span set:html={m.earthquakes_now({ link: anchor('https://www.bmkg.go.id/', 'BMKG') })} /></p>
+  <h2>{m.timelapse_title()}</h2>
+  <p class="muted timelapse-lede">{m.timelapse_lede()}</p>
+  {/* When a script of the map does not load, the map cannot say so itself. An empty address is this page again. */}
+  <p id="timelapse-failed" role="alert" hidden>{m.load_failed()} <a class="btn" href="">{m.retry()}</a></p>
+  <script is:inline>
+    document.addEventListener('astro:hydration-error', () => {
+      document.getElementById('timelapse-failed').hidden = false;
+    });
+  </script>
+  <EarthquakeTimelapse client:visible labels={labels} />
   <h2>{m.earthquakes_newest()}</h2>
   <EarthquakeTable quakes={quakes.slice(-20).toReversed()} />
   <h2>{m.earthquakes_strongest({ start: FIRST_QUAKE_YEAR })}</h2>
@@ -27,5 +53,8 @@ const lede = m.earthquakes_lede({ count: formatNumber(quakes.length, locale), st
 <style>
   .notice {
     margin: var(--s-4) 0 0;
+  }
+  .timelapse-lede {
+    margin-bottom: var(--s-4);
   }
 </style>

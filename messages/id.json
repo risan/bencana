@@ -138,5 +138,15 @@
   "source_earthquakes_title": "Gempa",
   "source_earthquakes": "Data gempa berasal dari katalog {usgs}, sejak 1973, dan diperbarui sekali sehari. Sekitar seperempat magnitudonya diukur oleh {cmt}. Untuk beberapa gempa, katalog itu memakai angka {iscgem} ({licence}). Yang masuk hanya gempa yang sudah diperiksa ahlinya.",
   "source_earthquakes_near": "Sebuah gempa dihitung di dekat suatu daerah kalau magnitudonya 5 ke atas dan pusatnya paling jauh 100 km dari batas daerah itu. Untuk magnitudo 7 ke atas, batasnya 300 km, karena gempa sekuat itu bisa merusak dari jauh.",
-  "source_earthquakes_limits": "Urutan di halaman setiap daerah adalah perkiraan guncangan dengan rumus Allen, Wald, dan Worden (2012). Jenis tanah dan panjang patahan tidak ikut dihitung, jadi guncangan yang sebenarnya bisa lain. Gempa dalam 30 hari sebelum atau sesudah gempa yang lebih kuat di tempat yang sama tidak masuk tabel, kecuali kalau guncangannya di daerah itu lebih kuat. Angka {link} juga bisa sedikit berbeda, karena stasiun dan cara hitungnya lain."
+  "source_earthquakes_limits": "Urutan di halaman setiap daerah adalah perkiraan guncangan dengan rumus Allen, Wald, dan Worden (2012). Jenis tanah dan panjang patahan tidak ikut dihitung, jadi guncangan yang sebenarnya bisa lain. Gempa dalam 30 hari sebelum atau sesudah gempa yang lebih kuat di tempat yang sama tidak masuk tabel, kecuali kalau guncangannya di daerah itu lebih kuat. Angka {link} juga bisa sedikit berbeda, karena stasiun dan cara hitungnya lain.",
+  "timelapse_title": "Setiap gempa, bulan demi bulan",
+  "timelapse_lede": "Titik-titiknya mengikuti batas lempeng bumi. Di Jawa, makin ke utara gempanya makin dalam, karena di sana satu lempeng masuk ke bawah lempeng lain.",
+  "timelapse_map": "Peta pusat gempa di dekat Indonesia. Tabel di bawah berisi gempa yang terbaru dan yang terkuat.",
+  "timelapse_play": "Putar",
+  "timelapse_pause": "Jeda",
+  "timelapse_month": "Bulan",
+  "timelapse_count": "Jumlah gempa",
+  "timelapse_strongest": "Terkuat dalam 12 bulan",
+  "timelapse_near": "dekat {name}",
+  "timelapse_bars": "Gempa per tahun. Paling banyak pada {year}: {count}."
 }

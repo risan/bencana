@@ -1,8 +1,10 @@
 import { doorJson, totalOf } from '../src/lib/api.js';
 import { numbersOf, regions } from '../src/lib/data.js';
-import { mostFelt, quakes, quakesNear } from '../src/lib/earthquakes.js';
+import { LAST_QUAKE_YEAR, mostFelt, quakes, quakesNear } from '../src/lib/earthquakes.js';
 import { formatNumber } from '../src/lib/format.js';
 import { intlLocale } from '../src/lib/i18n.js';
+import { VIEW } from '../src/lib/quake-canvas.js';
+import { packQuakes } from '../src/lib/timelapse.js';
 import { checkSelect, choose, expect, PHONE, test } from './fixtures.js';
 
 const dayOf = ({ time }, locale) =>
@@ -210,7 +212,7 @@ test('the newest earthquakes come first, in both languages', async ({ page }) =>
     ['/en/gempa/', 'en'],
   ]) {
     await open(page, path);
-    await expect(page.locator('.site-freshness')).toContainText(`1973–${quakes.at(-1).time.getUTCFullYear()}`);
+    await expect(page.locator('.site-freshness')).toContainText(`1973–${LAST_QUAKE_YEAR}`);
     await expect(page.getByRole('table').first().locator('tbody td:first-child')).toHaveText(
       quakes
         .slice(-20)
@@ -219,6 +221,346 @@ test('the newest earthquakes come first, in both languages', async ({ page }) =>
     );
   }
 });
+
+// The clock of the page stands still, and only goes on with `runFor`.
+async function openTimelapse(page, path = '/gempa/') {
+  await page.clock.install();
+  await open(page, path);
+  await expect(page.locator('.timelapse .btn-primary')).toBeEnabled();
+  await page.clock.pauseAt(Date.now() + 60_000);
+
+  const count = page.locator('.timelapse dd').first();
+  const canvas = page.locator('.timelapse canvas');
+
+  return {
+    canvas,
+    count,
+    button: page.locator('.timelapse .btn-primary'),
+    slider: page.getByRole('slider'),
+    strongest: page.locator('.timelapse dd').last(),
+    numberOf: async () => Number((await count.textContent()).replaceAll('.', '')),
+    picture: () => canvas.evaluate((element) => element.toDataURL()),
+  };
+}
+
+// As the value of the slider: with all of this month.
+const NOVEMBER_2004 = (2004 - 1973) * 12 + 11;
+// The years in the middle of the slider, which gets longer every month.
+const middleYears = async (slider) => {
+  const middle = 1973 + Number(await slider.getAttribute('max')) / 24;
+
+  return new RegExp(`${Math.floor(middle - 0.3)}|${Math.floor(middle + 0.3)}`);
+};
+const untilMonth = (month) => {
+  const next = new Date(Date.UTC(1973, month, 1) - 7 * 60 * 60 * 1000);
+
+  return quakes.filter(({ time }) => time < next).length;
+};
+
+test('the slider goes to a month, with the keyboard and the mouse', async ({ page }) => {
+  const { slider, strongest: text, count, picture } = await openTimelapse(page);
+  const all = await picture();
+
+  // All of them, before it plays.
+  await expect(count).toHaveText(formatNumber(quakes.length, 'id'));
+  await slider.fill(String(NOVEMBER_2004));
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Nov 2004');
+  await expect(text).not.toContainText('9,1');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Des 2004');
+  await expect(text).toHaveText('M 9,1 26 Des 2004, dekat Kab. Simeulue');
+
+  const in2004 = await picture();
+
+  expect(in2004).not.toBe(all);
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Jan 1973');
+  await expect(count).toHaveText(String(untilMonth(1)));
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Feb 1973');
+  expect(await picture()).not.toBe(in2004);
+
+  // From May to June 1999 the strongest stays the same, so only the dots can change the picture.
+  await slider.fill(String((1999 - 1973) * 12 + 5));
+
+  const strongestInMay = await text.textContent();
+  const inMay = await picture();
+
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Jun 1999');
+  await expect(text).toHaveText(strongestInMay);
+  expect(await picture()).not.toBe(inMay);
+
+  const box = await slider.boundingBox();
+
+  await page.mouse.move(box.x + 2, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 20, { steps: 4 });
+  await page.mouse.up();
+  await expect(slider).toHaveAttribute('aria-valuetext', await middleYears(slider));
+  await slider.press('End');
+  await expect(count).toHaveText(formatNumber(quakes.length, 'id'));
+  expect(await picture()).toBe(all);
+});
+
+test('the animated map plays, waits at a great earthquake, and stops', async ({ page }) => {
+  const { slider, button, count, numberOf, picture } = await openTimelapse(page);
+
+  await slider.fill(String(NOVEMBER_2004));
+  await button.click();
+  await page.clock.runFor(700);
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Des 2004');
+
+  const waiting = await numberOf();
+
+  await page.clock.runFor(500);
+  expect(await numberOf()).toBe(waiting);
+  // Past the wait, and then a pause in the middle.
+  await page.clock.runFor(1500);
+  await expect(button).toHaveText('Jeda');
+  await button.click();
+  await expect(button).toHaveText('Putar');
+
+  const paused = await numberOf();
+  const still = await picture();
+
+  expect(paused).toBeGreaterThan(waiting);
+  // All of the month on the slider, as when a reader goes there.
+  expect(paused).toBe(untilMonth(Number(await slider.inputValue())));
+  await page.clock.runFor(2000);
+  expect(await numberOf()).toBe(paused);
+  expect(await picture()).toBe(still);
+
+  // The wait of one moment does not hold up another one.
+  await slider.fill(String(NOVEMBER_2004));
+  await button.click();
+  await page.clock.runFor(300);
+  await slider.fill('200');
+  await button.click();
+  await page.clock.runFor(500);
+  expect(await numberOf()).toBeGreaterThan(untilMonth(200));
+
+  // At the end it stops, and then it starts again from the first year.
+  await slider.press('End');
+  await slider.press('ArrowLeft');
+  await button.click();
+  await page.clock.runFor(4000);
+  await expect(button).toHaveText('Putar');
+  await expect(count).toHaveText(formatNumber(quakes.length, 'id'));
+
+  // The flashes of the last month are not on the map when it starts again.
+  const restart = async () => {
+    await button.click();
+    await page.clock.runFor(17);
+
+    return picture();
+  };
+  const clean = await restart();
+
+  await slider.press('End');
+  await slider.press('ArrowLeft');
+  await button.click();
+
+  while ((await button.textContent()).trim() === 'Jeda') {
+    await page.clock.runFor(17);
+  }
+
+  expect(await restart()).toBe(clean);
+  await page.clock.runFor(500);
+  await expect(slider).toHaveAttribute('aria-valuetext', /1973/);
+});
+
+test('the slider ends at the last month with earthquakes, and the bars at the end of that year', async ({ page }) => {
+  const until2020 = quakes.filter(({ time }) => time < new Date('2020-06-15'));
+
+  await page.route('**/gempa/timelapse.json', (route) =>
+    route.fulfill({ json: packQuakes(until2020, 1973, (code) => code) }),
+  );
+
+  const { slider, count } = await openTimelapse(page);
+
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Jun 2020');
+  await expect(count).toHaveText(formatNumber(until2020.length, 'id'));
+  await expect(slider).toHaveAttribute('max', String(47 * 12 + 6));
+
+  const [track, years] = [await slider.boundingBox(), await page.locator('.timelapse-years').boundingBox()];
+
+  expect((track.x + track.width - years.x) / years.width).toBeCloseTo((47 * 12 + 6) / (48 * 12), 2);
+});
+
+test('new earthquakes flash, but not for a reader who wants less motion', async ({ page }) => {
+  const { slider, button, picture, numberOf } = await openTimelapse(page);
+
+  for (const [reducedMotion, flashes] of [
+    ['no-preference', true],
+    ['reduce', false],
+  ]) {
+    await page.emulateMedia({ reducedMotion });
+    await slider.fill('200');
+    await button.click();
+    await page.clock.runFor(1000);
+    expect(await numberOf()).toBeGreaterThan(untilMonth(200));
+
+    const playing = await picture();
+
+    // A pause takes the flashes away.
+    await button.click();
+    expect((await picture()) !== playing, reducedMotion).toBe(flashes);
+  }
+});
+
+test('the animated map follows the theme, and names the earthquake under the pointer', async ({ page }) => {
+  const { canvas, picture } = await openTimelapse(page, '/en/gempa/');
+  const light = await picture();
+
+  await page.locator('.theme-toggle').click();
+  await page.locator('.theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await picture()).not.toBe(light);
+  await canvas.scrollIntoViewIfNeeded();
+
+  const box = await canvas.boundingBox();
+  const { lng, lat } = quakes.find(({ magnitude }) => magnitude === 9.1);
+
+  await page.mouse.move(
+    box.x + ((lng - VIEW.west) / (VIEW.east - VIEW.west)) * box.width,
+    box.y + ((VIEW.north - lat) / (VIEW.north - VIEW.south)) * box.height,
+  );
+  await expect(page.locator('.timelapse-tip')).toContainText('M 9.1');
+  await expect(page.locator('.timelapse-tip')).toContainText('Dec 26, 2004, near Kab. Simeulue');
+  await page.mouse.move(box.x + box.width / 2, box.y - 20);
+  await expect(page.locator('.timelapse-tip')).toHaveCount(0);
+});
+
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true, viewport: PHONE });
+
+  // A finger that goes from one point to another.
+  async function swipe(page, from, to) {
+    const session = await page.context().newCDPSession(page);
+    const send = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+
+    await send('touchStart', [from]);
+
+    for (const part of [0.1, 0.3, 0.6, 1]) {
+      await send('touchMove', [{ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part }]);
+    }
+
+    await send('touchEnd', []);
+  }
+
+  const placeOf = ({ lng, lat }, box) => ({
+    x: box.x + ((lng - VIEW.west) / (VIEW.east - VIEW.west)) * box.width,
+    y: box.y + ((VIEW.north - lat) / (VIEW.north - VIEW.south)) * box.height,
+  });
+
+  test('a tap on the animated map keeps the text, which stays on the screen', async ({ page }) => {
+    const { canvas, slider } = await openTimelapse(page);
+    const tip = page.locator('.timelapse-tip');
+
+    await canvas.scrollIntoViewIfNeeded();
+
+    const box = await canvas.boundingBox();
+    const inMiddle = quakes.toSorted((a, b) => Math.abs(a.lng - 118.2) - Math.abs(b.lng - 118.2)).slice(0, 4);
+    const ends = quakes.toSorted((a, b) => a.lng - b.lng);
+
+    for (const quake of [...inMiddle, ends[0], ends.at(-1)]) {
+      const place = placeOf(quake, box);
+
+      await page.touchscreen.tap(place.x, place.y);
+      await expect(tip).toContainText(/M \d,\d/);
+
+      const text = await tip.boundingBox();
+
+      expect(text.x).toBeGreaterThanOrEqual(0);
+      expect(text.x + text.width).toBeLessThanOrEqual(PHONE.width);
+    }
+
+    await page.clock.runFor(1000);
+    await expect(tip).toBeVisible();
+    await slider.press('Home');
+    await expect(tip).toHaveCount(0);
+  });
+
+  test('a finger scrolls the page from the map, and moves the slider', async ({ page }) => {
+    const { canvas, slider } = await openTimelapse(page);
+
+    await canvas.scrollIntoViewIfNeeded();
+
+    const scrolled = await page.evaluate(() => scrollY);
+    const start = placeOf(
+      quakes.find(({ magnitude }) => magnitude === 9.1),
+      await canvas.boundingBox(),
+    );
+
+    await swipe(page, start, { x: start.x, y: start.y - 200 });
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scrolled);
+    await expect(page.locator('.timelapse-tip')).toHaveCount(0);
+    await slider.scrollIntoViewIfNeeded();
+
+    const years = await slider.boundingBox();
+    const y = years.y + 20;
+
+    await swipe(page, { x: years.x + years.width - 4, y }, { x: years.x + years.width / 2, y });
+    await expect(slider).toHaveAttribute('aria-valuetext', await middleYears(slider));
+  });
+});
+
+test('a script of the map that does not load can be tried again', async ({ page }) => {
+  await page.route(/_astro\/borders.*\.js/, (route) => route.abort());
+  await page.goto('/en/gempa/');
+
+  const retry = page.getByRole('alert').getByRole('link', { name: 'Try again' });
+
+  await expect(retry).toBeVisible();
+  await page.unroute(/_astro\/borders.*\.js/);
+  await retry.click();
+  await expect(page.getByRole('button', { name: 'Play' })).toBeEnabled();
+  await expect(retry).toBeHidden();
+});
+
+test('when one file of the map fails, the other one stops', async ({ page }) => {
+  const stopped = [];
+
+  page.on('requestfailed', (request) => stopped.push(request.url()));
+  await page.route(/provinces.*json/, () => {});
+  await page.route('**/gempa/timelapse.json', (route) => route.fulfill({ status: 500 }));
+  await open(page, '/gempa/');
+  await expect(page.getByRole('button', { name: 'Coba lagi' })).toBeVisible();
+  await expect.poll(() => stopped.some((url) => /provinces/.test(url))).toBe(true);
+});
+
+for (const [name, file] of [
+  ['earthquakes', '**/gempa/timelapse.json'],
+  ['borders', /provinces.*json/],
+]) {
+  test(`the animated map can be loaded again when the ${name} fail or never come`, async ({ page }) => {
+    let attempt = 0;
+
+    await page.clock.install();
+    await page.route(file, (route) => {
+      attempt += 1;
+
+      if (attempt === 1) {
+        return route.abort();
+      }
+
+      // The second one never gets an answer.
+      return attempt === 2 ? undefined : route.continue();
+    });
+    await open(page, '/gempa/');
+
+    const retry = page.getByRole('button', { name: 'Coba lagi' });
+
+    await retry.click();
+    await expect(retry).toHaveCount(0);
+    await expect.poll(() => attempt).toBe(2);
+    await page.clock.fastForward(21_000);
+    await retry.click();
+    await expect(page.getByRole('button', { name: 'Putar' })).toBeEnabled();
+    await expect(retry).toHaveCount(0);
+  });
+}
 
 test('the earthquakes can be downloaded', async ({ page, request }) => {
   await page.goto('/download/');

@@ -188,5 +188,15 @@
   "source_earthquakes_title": "Earthquakes",
   "source_earthquakes": "The earthquakes come from the catalogue of the {usgs}, since 1973, and are updated once a day. {cmt} measured about a quarter of the magnitudes. For a few earthquakes, the catalogue has the numbers of {iscgem} ({licence}). Only earthquakes that an expert has reviewed are here.",
   "source_earthquakes_near": "An earthquake counts as near a region when its magnitude is 5 or more and its centre is at most 100 km from the border of the region. For magnitude 7 or more, the limit is 300 km, because such an earthquake can do damage from far away.",
-  "source_earthquakes_limits": "The order on the page of each region is an estimate of the shaking, with the formula of Allen, Wald and Worden (2012). It does not know the ground or the length of the fault, so the real shaking can be different. Earthquakes up to 30 days before or after a stronger one in the same place are not in the table, unless they shook the region more. The numbers of {link} can also be a little different, because it has other stations and another method."
+  "source_earthquakes_limits": "The order on the page of each region is an estimate of the shaking, with the formula of Allen, Wald and Worden (2012). It does not know the ground or the length of the fault, so the real shaking can be different. Earthquakes up to 30 days before or after a stronger one in the same place are not in the table, unless they shook the region more. The numbers of {link} can also be a little different, because it has other stations and another method.",
+  "timelapse_title": "Every earthquake, month by month",
+  "timelapse_lede": "The dots follow the edges of the plates of the earth. In Java, the earthquakes are deeper to the north, because one plate goes below another there.",
+  "timelapse_map": "Map of the earthquakes near Indonesia. The tables below have the newest and the strongest ones.",
+  "timelapse_play": "Play",
+  "timelapse_pause": "Pause",
+  "timelapse_month": "Month",
+  "timelapse_count": "Earthquakes so far",
+  "timelapse_strongest": "Strongest in 12 months",
+  "timelapse_near": "near {name}",
+  "timelapse_bars": "Earthquakes per year. Most in {year}: {count}."
 }
