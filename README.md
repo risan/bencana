@@ -1,7 +1,7 @@
 # Bencana
 
 [bencana.risanb.com](https://bencana.risanb.com): deaths and damaged homes from disasters in every province, city and regency of Indonesia since 2013. The numbers come
-from BNPB, the national disaster agency. A sister site of [Wilayah ID](https://wilayah.risanb.com/).
+from BNPB, the national disaster agency. It also has the strong earthquakes near each of them since 1973, from the U.S. Geological Survey. A sister site of [Wilayah ID](https://wilayah.risanb.com/).
 
 ## Data
 
@@ -11,6 +11,7 @@ from BNPB, the national disaster agency. A sister site of [Wilayah ID](https://w
 | `data/corrections.csv` | Where the site has another number of victims or homes than BNPB, and why |
 | `data/doubts.csv` | Numbers of BNPB that look wrong, without a better one |
 | `data/events.csv` | Big disasters that the pages name, each with a source |
+| `data/earthquakes.csv` | Earthquakes of magnitude 5 or more near Indonesia since 1973 |
 | `data/regions.csv`, `data/borders/` | From Wilayah ID |
 
 `npm run scrape` downloads the Excel files that BNPB links in its [open data catalogue](https://data.bnpb.go.id/)
@@ -31,6 +32,12 @@ Rules that keep the numbers right:
 - **A disaster that is there twice counts once.** Until 2019, [DesInventar](https://www.desinventar.net/) has every
   disaster of BNPB's database. Two entries of one region within four days, with at least 3 victims each and almost the
   same number, count once. `data/corrections.csv` has our number, BNPB's stays in `data/disasters/`.
+
+`npm run scrape:earthquakes` gets the earthquakes of this year and the one before from the catalogue of the
+[USGS](https://earthquake.usgs.gov/fdsnws/event/1/), and `-- --all` gets all since 1973. A
+[workflow](.github/workflows/earthquakes.yml) runs it every day and commits the changes. The data of the USGS is in the
+public domain. Rows with the source `isc-gem` are from the [ISC-GEM catalogue](https://doi.org/10.31905/d808b825), with the
+licence CC BY-SA 3.0.
 
 Before a new year goes in, compare its totals with the yearbook of BNPB, and its highest numbers with news reports.
 

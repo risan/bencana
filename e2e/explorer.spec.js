@@ -175,6 +175,25 @@ test('the card on Wilayah ID has the numbers of the page it opens', async ({ pag
   }
 });
 
+test('the earthquakes link to the nearest region, which has its own list', async ({ page }) => {
+  await open(page, '/gempa/');
+
+  const strongest = page.getByRole('table').nth(1).getByRole('row').nth(1);
+
+  await expect(strongest).toContainText('26 Des 2004');
+  await expect(strongest).toContainText('9,1');
+  await strongest.getByRole('link', { name: 'Kab. Simeulue' }).click();
+  await expect(page.getByRole('heading', { name: 'Gempa yang paling mengguncang' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /26 Des 2004/ })).toContainText('44 km');
+
+  // Not the strongest ones nearby, but the one that did the damage.
+  await open(page, '/daerah/kab-cianjur/');
+  await expect(page.getByRole('table').nth(1).getByRole('row').nth(1)).toContainText('21 Nov 2022');
+
+  await open(page, '/en/daerah/kab-bintan/');
+  await expect(page.getByText('Kab. Bintan had no such earthquake nearby since 1973.')).toBeVisible();
+});
+
 test('nothing is wider than a phone', async ({ page }) => {
   await page.setViewportSize(PHONE);
 
@@ -185,6 +204,8 @@ test('nothing is wider than a phone', async ({ page }) => {
     '/daerah/kab-pacitan/',
     '/en/sources/',
     '/download/',
+    '/gempa/',
+    '/en/gempa/',
   ]) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(PHONE.width);

@@ -1,0 +1,60 @@
+---
+import { regions } from '../lib/data.js';
+import { formatNumber } from '../lib/format.js';
+import { intlLocale, localizeHref } from '../lib/i18n.js';
+import * as m from '../paraglide/messages.js';
+
+// With `km`, a quake has the distance to the region of the page. Without it, the table names the nearest region.
+const { quakes } = Astro.props;
+
+const locale = Astro.currentLocale ?? 'id';
+const hasDistance = quakes[0].km !== undefined;
+const date = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'medium', timeZone: 'Asia/Jakarta' });
+const magnitude = new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const kmOf = (km) => `${formatNumber(Math.round(km), locale)} km`;
+const rows = quakes.map((quake) => ({ ...quake, nearest: regions.find(({ code }) => code === quake.near[0].code) }));
+---
+
+<div class="table-scroll">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th scope="col">{m.col_date()}</th>
+        <th scope="col" class="num">{m.col_magnitude()}</th>
+        {!hasDistance && <th scope="col">{m.col_nearest()}</th>}
+        {hasDistance && <th scope="col" class="num">{m.col_distance()}</th>}
+        <th scope="col" class="num">{m.col_depth()}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(({ time, nearest, near, km, depth, magnitude: size }) => (
+        <tr>
+          <td>{date.format(time)}</td>
+          <td class="num tnum"><strong>{magnitude.format(size)}</strong></td>
+          {!hasDistance && <td><a href={localizeHref(`/daerah/${nearest.slug}/`, locale)}>{nearest.name}</a>{near[0].km >= 0.5 && `, ${kmOf(near[0].km)}`}</td>}
+          {hasDistance && <td class="num tnum">{kmOf(km)}</td>}
+          <td class="num tnum">{kmOf(depth)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  /* All columns fit on a phone. */
+  @media (max-width: 719px) {
+    .tbl :is(th, td) {
+      padding: var(--s-3) var(--s-2);
+      white-space: normal;
+    }
+
+    .tbl thead th {
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .tbl td:first-child {
+      white-space: nowrap;
+    }
+  }
+</style>
