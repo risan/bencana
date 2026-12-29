@@ -23,25 +23,49 @@ const FOLDERS = {
 const PROVINCES = 38;
 const PAUSE = 700;
 
-async function get(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+// A ZIP file starts with "PK" and ends with a list of its files. An error page of Google has neither, and half a file no list.
+const isWorkbook = (bytes) => bytes.subarray(0, 2).toString() === 'PK' && bytes.includes('PK\x05\x06');
 
-  if (!response.ok) {
-    throw new Error(`${url}: ${response.status}`);
+// Google can also send an error with the status of a good answer, so the content decides.
+async function get(url, isGood) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+
+      if (!response.ok) {
+        throw new Error(`${url}: ${response.status}`);
+      }
+
+      const bytes = Buffer.from(await response.arrayBuffer());
+
+      if (!isGood(bytes)) {
+        throw new Error(`${url}: not the expected content`);
+      }
+
+      return bytes;
+    } catch (error) {
+      if (attempt === 4) {
+        throw error;
+      }
+
+      await sleep(attempt * 5000);
+    }
   }
+}
 
-  return response;
+function readFolder(page, year) {
+  const files = [...page.matchAll(/file\/d\/([\w-]+)\/.*?flip-entry-title">stat_by_wil_(\d\d)_(\d{4})\.xlsx</gs)];
+
+  return files.filter(([, , , of]) => of === year).map(([, id, province]) => ({ id, province }));
 }
 
 async function filesOf(year) {
-  const page = await (await get(`https://drive.google.com/embeddedfolderview?id=${FOLDERS[year]}`)).text();
-  const files = [...page.matchAll(/file\/d\/([\w-]+)\/.*?flip-entry-title">stat_by_wil_(\d\d)_(\d{4})\.xlsx</gs)];
+  const page = await get(
+    `https://drive.google.com/embeddedfolderview?id=${FOLDERS[year]}`,
+    (bytes) => readFolder(bytes.toString(), year).length === PROVINCES,
+  );
 
-  if (files.length !== PROVINCES || files.some(([, , , of]) => of !== year)) {
-    throw new Error(`${year}: expected ${PROVINCES} files of this year, found ${files.length}`);
-  }
-
-  return files.map(([, id, province]) => ({ id, province }));
+  return readFolder(page.toString(), year);
 }
 
 for (const year of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(FOLDERS)) {
@@ -56,14 +80,7 @@ for (const year of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       continue;
     }
 
-    const bytes = new Uint8Array(
-      await (await get(`https://drive.google.com/uc?export=download&id=${id}`)).arrayBuffer(),
-    );
-
-    // An error page of Google is no Excel file, which is a ZIP.
-    if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
-      throw new Error(`${file}: not an Excel file`);
-    }
+    const bytes = await get(`https://drive.google.com/uc?export=download&id=${id}`, isWorkbook);
 
     // A run that stops must not leave half a file.
     writeFileSync(`${file}.part`, bytes);
