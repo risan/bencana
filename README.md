@@ -54,4 +54,7 @@ npm test
 npm run build && npm run test:e2e
 ```
 
+Visits and errors in the browser go to [PagePatrol](https://github.com/risan/pagepatrol), the site owner's own server, and
+only from the live site. Do not edit `src/vendor/ooops`: a test compares it with its `manifest.json`.
+
 The design is shared with the sister sites: the list of equal files is in the README of [wilayah-id](https://github.com/risan/wilayah-id#deployment).
