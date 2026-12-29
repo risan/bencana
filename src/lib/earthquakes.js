@@ -18,7 +18,11 @@ export const quakes = parseCsv(readFileSync(path.join(DATA_DIR, 'earthquakes.csv
   return { ...quake, near: regionsNear(quake) };
 });
 
-export const FIRST_QUAKE_YEAR = quakes[0].time.getUTCFullYear();
+// In Jakarta, as all dates on the site.
+const yearOf = ({ time }) => new Date(time.getTime() + 7 * 60 * 60 * 1000).getUTCFullYear();
+
+export const FIRST_QUAKE_YEAR = yearOf(quakes[0]);
+export const LAST_QUAKE_YEAR = yearOf(quakes.at(-1));
 
 // `km` is the distance to the region itself. That of a province is the one to its nearest city or regency.
 export const quakesNear = (code) =>

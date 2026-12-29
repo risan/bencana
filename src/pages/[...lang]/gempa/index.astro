@@ -2,28 +2,16 @@
 import EarthquakeTimelapse from '../../../components/EarthquakeTimelapse.vue';
 import EarthquakeTable from '../../../components/EarthquakeTable.astro';
 import Base from '../../../layouts/Base.astro';
-import { regions } from '../../../lib/data.js';
-import { FIRST_QUAKE_YEAR, quakes, strongest } from '../../../lib/earthquakes.js';
+import { FIRST_QUAKE_YEAR, LAST_QUAKE_YEAR, quakes, strongest } from '../../../lib/earthquakes.js';
 import { formatNumber } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
-import { packQuakes, unpackQuakes } from '../../../lib/timelapse.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'id';
-const period = { start: FIRST_QUAKE_YEAR, end: quakes.at(-1).time.getUTCFullYear() };
+const period = { start: FIRST_QUAKE_YEAR, end: LAST_QUAKE_YEAR };
 const lede = m.earthquakes_lede({ count: formatNumber(quakes.length, locale), start: FIRST_QUAKE_YEAR });
-const packed = packQuakes(quakes, FIRST_QUAKE_YEAR);
-const names = Object.fromEntries(regions.filter(({ code }) => packed.places.includes(code)).map(({ code, name }) => [code, name]));
-// By year, of Jakarta.
-const months = unpackQuakes(packed).map(({ month }) => month);
-const counts = Array(Math.floor(months.at(-1) / 12) + 1).fill(0);
-
-for (const month of months) {
-  counts[Math.floor(month / 12)] += 1;
-}
-
 const labels = {
   locale,
   map: m.timelapse_map(),
@@ -48,7 +36,7 @@ const labels = {
   <p class="notice"><span set:html={m.earthquakes_now({ link: anchor('https://www.bmkg.go.id/', 'BMKG') })} /></p>
   <h2>{m.timelapse_title()}</h2>
   <p class="muted timelapse-lede">{m.timelapse_lede()}</p>
-  <EarthquakeTimelapse client:visible firstYear={FIRST_QUAKE_YEAR} counts={counts} names={names} labels={labels} />
+  <EarthquakeTimelapse client:visible labels={labels} />
   <h2>{m.earthquakes_newest()}</h2>
   <EarthquakeTable quakes={quakes.slice(-20).toReversed()} />
   <h2>{m.earthquakes_strongest({ start: FIRST_QUAKE_YEAR })}</h2>

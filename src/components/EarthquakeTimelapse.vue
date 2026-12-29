@@ -1,25 +1,17 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { loadBorders } from '../lib/borders.js';
 import { formatNumber } from '../lib/format.js';
 import { intlLocale } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
-import { ASPECT, createQuakeCanvas, DEPTH_COLORS, radiusOf } from '../lib/quake-canvas.js';
-import { countAt, strongestOfYear, unpackQuakes } from '../lib/timelapse.js';
+import { ASPECT, createQuakeCanvas, DEPTH_COLORS, DEPTH_TEXTS, quakeAt, radiusOf } from '../lib/quake-canvas.js';
+import { countAt, countsByYear, playTo, strongestOfYear, unpackQuakes } from '../lib/timelapse.js';
 
-const { firstYear, counts, names, labels } = defineProps({
-  firstYear: { type: Number, required: true },
-  // The number of earthquakes of each year.
-  counts: { type: Array, required: true },
-  // The names of the regions by code.
-  names: { type: Object, required: true },
-  labels: { type: Object, required: true },
-});
+const { labels } = defineProps({ labels: { type: Object, required: true } });
 
 const MONTHS_PER_SECOND = 10;
-// The map waits here for a moment, because these are the ones that people remember.
-const GREAT = 8;
-const GREAT_MS = 1500;
-const DEPTH_TEXTS = ['< 70 km', '70–300 km', '> 300 km'];
+const WAIT_MS = 1500;
+const LOAD_MS = 20_000;
 const MAGNITUDES = [5, 6, 7, 8, 9];
 
 const { locale } = labels;
@@ -27,42 +19,54 @@ const dateOf = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'medium'
 const monthYear = new Intl.DateTimeFormat(intlLocale(locale), { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const magnitudeOf = new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-const length = counts.length * 12;
-const most = Math.max(...counts);
-const bars = counts.map((count, index) => `M${index + 0.1} 1V${(1 - count / most).toFixed(3)}h.8V1z`).join('');
-const decades = counts.map((_, index) => firstYear + index).filter((year) => year % 10 === 0);
-const barsText = labels.bars
-  .replace('{year}', firstYear + counts.indexOf(most))
-  .replace('{count}', formatNumber(most, locale));
-
 const canvas = ref(null);
+const firstYear = ref(0);
 const quakes = shallowRef([]);
-const month = ref(length);
+// The moment on the map, in months since the first year. At 1, all of the first January happened.
+const month = ref(0);
 const isPlaying = ref(false);
 const hasFailed = ref(false);
 const theme = ref('light');
 const width = ref(1200);
 const tip = shallowRef(null);
 
-// The last month with an earthquake. The rest of this year is still to come.
-const end = computed(() => (quakes.value.length ? Math.floor(quakes.value.at(-1).month) + 1 : length));
+const isReady = computed(() => quakes.value.length > 0);
+const counts = computed(() => (isReady.value ? countsByYear(quakes.value) : []));
+const length = computed(() => counts.value.length * 12);
+// The last month with an earthquake. The rest of that year has bars, but cannot be chosen.
+const end = computed(() => (isReady.value ? Math.floor(quakes.value.at(-1).month) + 1 : 1));
+const most = computed(() => Math.max(...counts.value));
+const bars = computed(() =>
+  counts.value.map((value, index) => `M${index + 0.1} 1V${(1 - value / most.value).toFixed(3)}h.8V1z`).join(''),
+);
+const barsText = computed(() =>
+  labels.bars
+    .replace('{year}', firstYear.value + counts.value.indexOf(most.value))
+    .replace('{count}', formatNumber(most.value, locale)),
+);
+const decades = computed(() =>
+  counts.value.map((_, index) => firstYear.value + index).filter((year) => year % 10 === 0),
+);
 const count = computed(() => countAt(quakes.value, month.value));
 const strongest = computed(() => strongestOfYear(quakes.value, month.value));
-const shownMonth = computed(() => monthYear.format(Date.UTC(firstYear, Math.max(0, Math.ceil(month.value) - 1), 1)));
-const textOf = ({ magnitude, date, code }) => ({
+const shownMonth = computed(() =>
+  isReady.value ? monthYear.format(Date.UTC(firstYear.value, Math.max(1, Math.ceil(month.value)) - 1, 1)) : '–',
+);
+const textOf = ({ magnitude, date, place }) => ({
   title: `M ${magnitudeOf.format(magnitude)}`,
-  rest: `${dateOf.format(date)}, ${labels.near.replace('{name}', names[code])}`,
+  rest: `${dateOf.format(date)}, ${labels.near.replace('{name}', place)}`,
 });
 
 let map;
 let observer;
 let darkMode;
+let request;
 let frame;
 let last = 0;
-let heldUntil = 0;
+let waitsUntil = 0;
 let flashes = [];
 
-const draw = (now) => map?.draw({ month: month.value, flashes, marked: strongest.value, now });
+const draw = (now = 0) => map?.draw({ month: month.value, flashes, marked: strongest.value, now });
 
 function reset() {
   theme.value = document.documentElement.dataset.theme ?? (darkMode.matches ? 'dark' : 'light');
@@ -72,90 +76,107 @@ function reset() {
   draw(performance.now());
 }
 
+function stop() {
+  cancelAnimationFrame(frame);
+  isPlaying.value = false;
+  tip.value = null;
+  waitsUntil = 0;
+  flashes = [];
+}
+
 function step(now) {
   // A tab in the background gets no frames, and goes on where it stopped.
   const passed = Math.min(100, now - last);
 
   last = now;
 
-  if (isPlaying.value && now >= heldUntil) {
+  if (isPlaying.value && now >= waitsUntil) {
     const before = count.value;
-    let next = Math.min(end.value, month.value + (passed / 1000) * MONTHS_PER_SECOND);
-    const fresh = quakes.value.slice(before, countAt(quakes.value, next));
-    const great = fresh.findIndex(({ magnitude }) => magnitude >= GREAT);
+    const next = playTo(
+      quakes.value,
+      month.value,
+      Math.min(end.value, month.value + (passed / 1000) * MONTHS_PER_SECOND),
+    );
 
-    if (great >= 0) {
-      fresh.length = great + 1;
-      next = fresh[great].month + 0.001;
-      heldUntil = now + GREAT_MS;
+    month.value = next.month;
+
+    if (next.waits) {
+      waitsUntil = now + WAIT_MS;
     }
-
-    month.value = next;
 
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      flashes.push(...fresh.map((quake) => ({ quake, start: now })));
+      flashes.push(...quakes.value.slice(before, count.value).map((quake) => ({ quake, start: now })));
     }
 
-    if (next === end.value) {
+    if (month.value >= end.value) {
       isPlaying.value = false;
     }
   }
 
   flashes = flashes.filter((flash) => !map.isOver(flash, now));
   draw(now);
-  frame = isPlaying.value || flashes.length ? requestAnimationFrame(step) : undefined;
-}
 
-function toggle() {
-  isPlaying.value = !isPlaying.value;
-  tip.value = null;
-
-  if (isPlaying.value && month.value >= end.value) {
-    month.value = 0;
-  }
-
-  if (isPlaying.value && frame === undefined) {
-    last = performance.now();
+  if (isPlaying.value || flashes.length) {
     frame = requestAnimationFrame(step);
   }
 }
 
+function toggle() {
+  const starts = !isPlaying.value;
+
+  stop();
+
+  if (starts) {
+    isPlaying.value = true;
+    month.value = month.value >= end.value ? 0 : month.value;
+    last = performance.now();
+    frame = requestAnimationFrame(step);
+  } else {
+    draw();
+  }
+}
+
 function moveTo(event) {
-  isPlaying.value = false;
-  flashes = [];
-  tip.value = null;
-  month.value = Math.min(end.value, Number(event.target.value));
-  // The months that are still to come cannot be chosen.
-  event.target.value = month.value;
-  draw(performance.now());
+  stop();
+  month.value = Number(event.target.value);
+  draw();
 }
 
 function point(event) {
   const box = canvas.value.getBoundingClientRect();
+  const place = { x: event.clientX - box.left, y: event.clientY - box.top };
 
-  tip.value = map?.find({ x: event.clientX - box.left, y: event.clientY - box.top }, month.value) ?? null;
+  tip.value = quakeAt(quakes.value.slice(0, count.value), place, width.value) ?? null;
+}
+
+// After a tap, the finger leaves too, and the text must stay.
+function leave(event) {
+  if (event.pointerType !== 'touch') {
+    tip.value = null;
+  }
 }
 
 async function load() {
   hasFailed.value = false;
+  // Not AbortSignal.timeout(), which older phones do not have.
+  request = new AbortController();
+
+  const { signal } = request;
+  const timer = setTimeout(() => request.abort(), LOAD_MS);
 
   try {
-    const [{ loadBorders }, response] = await Promise.all([
-      import('../lib/borders.js'),
-      fetch('/gempa/timelapse.json'),
-    ]);
+    const loadQuakes = async () => {
+      const response = await fetch('/gempa/timelapse.json', { signal });
 
-    if (!response.ok) {
-      throw new Error(`Earthquakes: ${response.status}`);
-    }
+      if (!response.ok) {
+        throw new Error(`Earthquakes: ${response.status}`);
+      }
 
-    const [shapes, packed] = await Promise.all([loadBorders('provinces'), response.json()]);
+      return response.json();
+    };
+    const [shapes, packed] = await Promise.all([loadBorders('provinces', signal), loadQuakes()]);
 
-    // The reader can leave the page before this.
-    if (!canvas.value) {
-      return;
-    }
-
+    firstYear.value = packed.firstYear;
     quakes.value = unpackQuakes(packed);
     month.value = end.value;
     map = createQuakeCanvas(canvas.value, { shapes, quakes: quakes.value });
@@ -163,6 +184,8 @@ async function load() {
   } catch (error) {
     console.warn(error);
     hasFailed.value = true;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -175,7 +198,8 @@ onMounted(() => {
   load();
 });
 onBeforeUnmount(() => {
-  cancelAnimationFrame(frame);
+  stop();
+  request?.abort();
   darkMode?.removeEventListener('change', reset);
   window.removeEventListener('themechange', reset);
   observer?.disconnect();
@@ -191,7 +215,7 @@ onBeforeUnmount(() => {
         :aria-label="labels.map"
         @pointermove="point"
         @pointerdown="point"
-        @pointerleave="tip = null"
+        @pointerleave="leave"
       ></canvas>
       <p v-if="hasFailed" class="timelapse-failed" role="alert">
         {{ labels.failed }} <button class="btn" type="button" @click="load">{{ labels.retry }}</button>
@@ -207,7 +231,7 @@ onBeforeUnmount(() => {
       </p>
     </div>
     <div class="timelapse-bar">
-      <button class="btn btn-primary" type="button" :disabled="!quakes.length" @click="toggle">
+      <button class="btn btn-primary" type="button" :disabled="!isReady" @click="toggle">
         <span class="timelapse-icon" v-html="icon(isPlaying ? 'pause' : 'play', { size: 14 })"></span>
         {{ isPlaying ? labels.pause : labels.play }}
       </button>
@@ -215,7 +239,7 @@ onBeforeUnmount(() => {
       <dl>
         <div>
           <dt>{{ labels.count }}</dt>
-          <dd>{{ quakes.length ? formatNumber(count, locale) : '–' }}</dd>
+          <dd>{{ isReady ? formatNumber(count, locale) : '–' }}</dd>
         </div>
         <div>
           <dt>{{ labels.strongest }}</dt>
@@ -225,16 +249,17 @@ onBeforeUnmount(() => {
       </dl>
     </div>
     <div class="timelapse-years">
-      <svg :viewBox="`0 0 ${counts.length} 1`" preserveAspectRatio="none" aria-hidden="true">
+      <svg v-if="isReady" :viewBox="`0 0 ${counts.length} 1`" preserveAspectRatio="none" aria-hidden="true">
         <path :d="bars" />
         <path class="is-past" :d="bars" :style="{ clipPath: `inset(0 ${100 - (month / length) * 100}% 0 0)` }" />
       </svg>
       <input
         type="range"
-        min="0"
-        :max="length"
+        min="1"
+        :max="end"
         :value="Math.ceil(month)"
-        :disabled="!quakes.length"
+        :disabled="!isReady"
+        :style="{ left: `${100 / (length || 1)}%`, width: `${((end - 1) / (length || 1)) * 100}%` }"
         :aria-label="labels.month"
         :aria-valuetext="shownMonth"
         @input="moveTo"
@@ -249,7 +274,7 @@ onBeforeUnmount(() => {
       >
     </div>
     <div class="timelapse-legend">
-      <p>{{ barsText }}</p>
+      <p><template v-if="isReady">{{ barsText }}</template></p>
       <p>
         <span>{{ labels.magnitude }}</span>
         <span v-for="size in MAGNITUDES" :key="size"
@@ -384,8 +409,7 @@ dd span {
 /* The bars are the track. Only the thumb is visible: a line at the month. */
 input {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
   height: 100%;
   margin: 0;
   background: none;

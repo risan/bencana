@@ -17,7 +17,7 @@ const HEADER = ['id', 'time', 'lat', 'lng', 'depth_km', 'magnitude', 'source', '
 // The data of the USGS itself is in the public domain. For a few earthquakes it shows those of ISC-GEM, which are CC BY-SA 3.0.
 const NETWORKS = ['us', 'official', 'iscgem', 'iscgemsup'];
 const MIN_MAGNITUDE = 5;
-const BOX = { south: -14, north: 9, west: 92, east: 144.5 };
+export const BOX = { south: -14, north: 9, west: 92, east: 144.5 };
 
 const isBetween = (text, low, high) => text?.trim() && Number(text) >= low && Number(text) <= high;
 

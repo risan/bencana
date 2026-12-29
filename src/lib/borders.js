@@ -5,8 +5,8 @@ import regencies from '../../data/borders/regencies.json?url';
 
 const files = { provinces, regencies };
 
-export async function loadBorders(name) {
-  const response = await fetch(files[name]);
+export async function loadBorders(name, signal) {
+  const response = await fetch(files[name], { signal });
 
   if (!response.ok) {
     throw new Error(`Borders: ${response.status}`);
