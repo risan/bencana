@@ -5,6 +5,8 @@ import test from 'node:test';
 import { ORIGIN, startErrorReports } from './errors.js';
 
 test('error reports are off everywhere except on the live site', () => {
+  assert.equal(ORIGIN, 'https://bencana.risanb.com');
+
   for (const origin of [undefined, 'http://localhost:4321', 'https://preview.bencana.risanb.com', `${ORIGIN}:8443`]) {
     assert.equal(startErrorReports({ origin }), null);
   }
@@ -35,7 +37,7 @@ test('the live site sends errors, also of components that cannot start, without 
   await client.flush();
 
   assert.equal(requests.length, 1);
-  assert.match(requests[0].url, /^https:\/\/patrol\.risanb\.com\/api\/ingest\?key=[0-9a-f]{32}$/);
+  assert.equal(requests[0].url, 'https://patrol.risanb.com/api/ingest?key=bca299c0dd7f3caf0cdea0e3f031729a');
   assert.equal(requests[0].body.release, '0123456');
   assert.equal(requests[0].body.environment, 'production');
   assert.equal(requests[0].body.items[0].message, 'Cannot load <text>');
