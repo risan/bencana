@@ -24,17 +24,27 @@ const PROVINCES = 38;
 const PAUSE = 700;
 
 async function get(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
 
-  if (!response.ok) {
-    throw new Error(`${url}: ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`${url}: ${response.status}`);
+      }
+
+      return new Uint8Array(await response.arrayBuffer());
+    } catch (error) {
+      if (attempt === 4) {
+        throw error;
+      }
+
+      await sleep(attempt * 5000);
+    }
   }
-
-  return response;
 }
 
 async function filesOf(year) {
-  const page = await (await get(`https://drive.google.com/embeddedfolderview?id=${FOLDERS[year]}`)).text();
+  const page = new TextDecoder().decode(await get(`https://drive.google.com/embeddedfolderview?id=${FOLDERS[year]}`));
   const files = [...page.matchAll(/file\/d\/([\w-]+)\/.*?flip-entry-title">stat_by_wil_(\d\d)_(\d{4})\.xlsx</gs)];
 
   if (files.length !== PROVINCES || files.some(([, , , of]) => of !== year)) {
@@ -56,9 +66,7 @@ for (const year of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       continue;
     }
 
-    const bytes = new Uint8Array(
-      await (await get(`https://drive.google.com/uc?export=download&id=${id}`)).arrayBuffer(),
-    );
+    const bytes = await get(`https://drive.google.com/uc?export=download&id=${id}`);
 
     // An error page of Google is no Excel file, which is a ZIP.
     if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
