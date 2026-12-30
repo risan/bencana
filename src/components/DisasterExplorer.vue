@@ -9,11 +9,13 @@ import SegFilter from './SegFilter.vue';
 import SelectBox from './SelectBox.vue';
 import '../styles/explorer.css';
 
-const { regions, years, lastHomesYear, numbers, corrections, doubts, labels } = defineProps({
+const { regions, years, provinceYears, lastHomesYear, numbers, corrections, doubts, labels } = defineProps({
   // { code, name, province, href }
   regions: { type: Array, required: true },
   // Newest first.
   years: { type: Array, required: true },
+  // Those of them that have numbers only for the provinces.
+  provinceYears: { type: Array, required: true },
   // The years after it have no number of homes that can be compared.
   lastHomesYear: { type: Number, required: true },
   // By region, a list for each year with something: [year, victims, injured, homes].
@@ -54,7 +56,14 @@ const yearOptions = computed(() => [
   { value: ALL_YEARS, label: labels.allYears },
   ...shownYears.value.map((item) => ({ value: String(item), label: String(item) })),
 ]);
-const period = computed(() => (year.value === ALL_YEARS ? `${years.at(-1)}–${shownYears.value[0]}` : year.value));
+const isProvinceYear = computed(() => provinceYears.includes(Number(year.value)));
+// The last year of the victims in "All": cities and regencies can end before the provinces.
+const lastYear = computed(() => years.find((item) => level.value === 'provinsi' || !provinceYears.includes(item)));
+const period = computed(() => {
+  const end = measure.value === 'homes' ? lastHomesYear : lastYear.value;
+
+  return year.value === ALL_YEARS ? `${years.at(-1)}–${end}` : year.value;
+});
 const failed = computed(() => !borders.value[level.value] && failures.value.includes(level.value));
 
 const inPeriod = (of) => year.value === ALL_YEARS || String(of) === year.value;
@@ -71,7 +80,7 @@ function factsOf(code) {
 // The homes of all years end before the victims.
 const factLabel = (field) =>
   year.value === ALL_YEARS
-    ? `${labels.facts[field]}, ${years.at(-1)}–${field === 'homes' ? lastHomesYear : years[0]}`
+    ? `${labels.facts[field]}, ${years.at(-1)}–${field === 'homes' ? lastHomesYear : lastYear.value}`
     : labels.facts[field];
 const isDoubtful = (code) => doubts.some((item) => item.code.startsWith(code) && inPeriod(item.year));
 const correctedOf = (code) =>
@@ -188,7 +197,17 @@ watch([measure, year], () => {
     year.value = ALL_YEARS;
   }
 });
+// A year with numbers only for the provinces shows the provinces.
+watch(year, () => {
+  if (isProvinceYear.value) {
+    level.value = 'provinsi';
+  }
+});
 watch(level, () => {
+  if (level.value === 'kota' && isProvinceYear.value) {
+    year.value = ALL_YEARS;
+  }
+
   if (!inLevel().includes(selected.value)) {
     selected.value = '';
   }
@@ -250,6 +269,7 @@ onMounted(loadBorders);
         {{ labels.failed }} <button class="btn" type="button" @click="loadBorders">{{ labels.retry }}</button>
       </p>
       <SegFilter v-model="level" :options="optionsOf(Object.keys(BORDERS), labels.levels)" :label="labels.levelLabel" />
+      <p v-if="isProvinceYear" role="status">{{ labels.provincesOnly.replace('{year}', year) }}</p>
       <p class="explain">
         <strong>{{ labels.totals[measure].replace('{count}', format(total)).replace('{period}', period) }}</strong>
         {{ labels.explain[measure] }}

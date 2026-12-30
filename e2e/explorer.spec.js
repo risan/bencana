@@ -65,7 +65,9 @@ test('a corrected number says so, in the list and on the page', async ({ page })
   await expect(page.locator('.is-selected')).not.toContainText('dikoreksi');
 
   await open(page, '/daerah/kab-purworejo/');
-  await expect(page.locator('.notice')).toContainText('Meninggal dan hilang: BNPB 110, kami 50.');
+  await expect(page.locator('.notice', { hasText: 'Koreksi' })).toContainText(
+    'Meninggal dan hilang: BNPB 110, kami 50.',
+  );
   await expect(page.locator('.lede')).toContainText('dengan koreksi kami');
   await expect(page.locator('.figures')).toContainText('(2016)');
   await expect(page.getByRole('row', { name: /^2016/ })).toContainText('50');
@@ -610,13 +612,108 @@ test('the list of years works with the keyboard and with a click of a screen rea
   await expect(page).toHaveURL(/tahun=2014/);
 });
 
-test('only the provinces of the flood of 2025 say that its victims are not in the numbers yet', async ({ page }) => {
-  for (const [path, count] of [
-    ['/daerah/aceh/', 1],
-    ['/en/daerah/sumatera-barat/', 1],
-    ['/daerah/jawa-barat/', 0],
+const PROVINCES_ONLY = 'Untuk 2025, BNPB hanya punya angka per provinsi.';
+
+test('2025 shows the provinces, and going back to the cities shows all years', async ({ page }) => {
+  await open(page, '/');
+
+  const rows = page.locator('.region-list > li');
+  const legend = page.locator('.map-legend');
+  const cities = page.getByRole('button', { name: 'Kabupaten dan kota' });
+  const provinces = page.getByRole('button', { name: 'Provinsi', exact: true });
+
+  await expect(legend).toContainText('2013–2024');
+  await choose(page.getByLabel('Tahun'), '2025');
+  await expect(provinces).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows).toHaveCount(38);
+  await expect(page.getByRole('status')).toHaveText(PROVINCES_ONLY);
+  await expect(legend).toContainText('Orang meninggal dan hilang, 2025');
+  await expect(rows.first()).toContainText('Aceh');
+  await expect(rows.first().locator('.food-price')).toHaveText('596');
+  await expect(page.locator('.explain')).toContainText('1.880 orang di seluruh Indonesia, 2025.');
+  await expect(page).toHaveURL('/?tahun=2025&tingkat=provinsi');
+
+  await cities.click();
+  await expect(page.getByLabel('Tahun')).toHaveText('Semua');
+  await expect(rows).toHaveCount(514);
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await expect(legend).toContainText('2013–2024');
+  await expect(page.locator('.explain')).toContainText('2013–2024');
+  await expect(page).toHaveURL('/');
+
+  await provinces.click();
+  await expect(legend).toContainText('2013–2025');
+  await expect(page.locator('.explain')).toContainText('2013–2025');
+  await rows.filter({ hasText: 'Aceh' }).getByRole('button').click();
+  await expect(page.locator('.is-selected')).toContainText('Meninggal dan hilang, 2013–2025');
+  await expect(page.locator('.is-selected')).toContainText('Rumah rusak, 2013–2023');
+
+  // The homes end in 2023, also on the provinces.
+  await choose(page.getByLabel('Tahun'), '2025');
+  await page.getByRole('button', { name: 'Rumah rusak' }).click();
+  await expect(page.getByLabel('Tahun')).toHaveText('Semua');
+  await expect(legend).toContainText('2013–2023');
+  await expect(page.getByRole('status')).toHaveCount(0);
+});
+
+test('a link to 2025 opens the provinces', async ({ page }) => {
+  for (const path of ['/en/?tahun=2025', '/en/?tahun=2025&tingkat=kota']) {
+    await open(page, path);
+    await expect(page.locator('.region-list > li')).toHaveCount(38);
+    await expect(page.getByRole('status')).toHaveText('For 2025, BNPB has numbers only by province.');
+    await expect(page).toHaveURL('/en/?tahun=2025&tingkat=provinsi');
+  }
+
+  await open(page, '/?tahun=2025&lihat=homes');
+  await expect(page.getByLabel('Tahun')).toHaveText('Semua');
+  await expect(page.locator('.region-list > li')).toHaveCount(514);
+});
+
+test('a province page has 2025, with its events and all homes together', async ({ page }) => {
+  await page.goto('/daerah/aceh/');
+
+  const row = page.getByRole('row', { name: /^2025/ });
+
+  await expect(row).toContainText('596');
+  await expect(row).toContainText('198.082 total, termasuk rusak ringan');
+  await expect(row.getByRole('link', { name: 'Banjir dan longsor Sumatra' })).toBeVisible();
+  await expect(page.locator('.lede')).toContainText('Pada 2013–2025');
+  await expect(page.locator('.figures')).toContainText(formatNumber(totalOf('11').victims, 'id'));
+  await expect(page.locator('.site-freshness')).toHaveText('Data 2013–2025');
+  await expect(page.getByText('Sampai 2024, angkanya adalah jumlah semua kabupaten dan kotanya.')).toBeVisible();
+  await expect(page.locator('.notice', { hasText: 'hanya punya angka per provinsi' })).toHaveCount(0);
+});
+
+test('a city page ends in 2024, and says what BNPB has for its province', async ({ page }) => {
+  for (const [path, code, province, href] of [
+    ['/daerah/kota-banda-aceh/', '11', 'Aceh', '/daerah/aceh/'],
+    ['/en/daerah/kota-bandung/', '32', 'Jawa Barat', '/en/daerah/jawa-barat/'],
   ]) {
     await page.goto(path);
-    await expect(page.locator('.notice', { hasText: '2025' })).toHaveCount(count);
+
+    const notice = page.locator('.notice', { hasText: '2025' });
+
+    await expect(notice).toContainText(`${formatNumber(numbersOf(code, 2025).victims, 'id')}.`);
+    await expect(notice.getByRole('link', { name: province })).toHaveAttribute('href', href);
+    await expect(page.getByRole('row', { name: /^2025/ })).toHaveCount(0);
+    await expect(page.getByRole('row', { name: /^2024/ })).toHaveCount(1);
+    await expect(page.locator('.lede')).toContainText('2013–2024');
+    await expect(page.locator('.site-freshness')).toHaveText('Data 2013–2024');
+  }
+});
+
+test('2025 is not wider than a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+
+  for (const prefix of ['', '/en']) {
+    for (const path of ['/?tahun=2025', '/daerah/aceh/', '/daerah/kota-banda-aceh/', '/sources/', '/download/']) {
+      await open(page, prefix + path);
+
+      if (path.startsWith('/?')) {
+        await expect(page.getByRole('status')).toBeVisible();
+      }
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), prefix + path).toBeLessThanOrEqual(360);
+    }
   }
 });

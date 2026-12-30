@@ -7,7 +7,7 @@ from BNPB, the national disaster agency. It also has the strong earthquakes near
 
 | File | Contents |
 | --- | --- |
-| `data/disasters/<year>.csv` | The numbers of BNPB for each city and regency. No row means that nothing was recorded. |
+| `data/disasters/<year>.csv` | The numbers of BNPB for each city and regency. No row means that nothing was recorded. 2025 has each province instead. |
 | `data/corrections.csv` | Where the site has another number of victims or homes than BNPB, and why |
 | `data/doubts.csv` | Numbers of BNPB that look wrong, without a better one |
 | `data/events.csv` | Big disasters that the pages name, each with a source |
@@ -21,14 +21,21 @@ The files of [2024](https://data.bnpb.go.id/dataset/36d9a6b5-9755-4515-8f8d-16e2
 `data/disasters/2024.csv`) refuse programs. Save the files `...-menurut-kabupaten-2024.xlsx` by hand in `raw/2024/`, then
 run `node scrapers/build.js 2024`.
 
+For 2025, BNPB has numbers only by province: there is nothing by city or regency. Save the files
+`jumlah-...-menurut-provinsi-2025.xlsx` and `rekapitulasi-...-menurut-provinsi-2025.xlsx` in `raw/2025/`, then run
+`node scrapers/build.js 2025`. `data/disasters/2025.csv` has a row for each province, with the dead, missing, injured,
+affected, displaced and damaged homes. The site sees from the rows whether a year has cities or only provinces. When the
+files `...-menurut-kabupaten-2025.xlsx` are in `raw/2025/`, the scraper reads those. Their form is not known yet, so it
+may stop. The licence that the site names for 2025 is `LICENCE_2025` in `src/lib/downloads.js`.
+
 Rules that keep the numbers right:
 
 - **The name says which region it is, not the code.** Until 2022, the files have the codes of BPS, and later those of
   the Ministry of Home Affairs. The same number is often another region.
 - **No number of events.** BNPB changed how it counts them in 2024, and regions count in their own way.
 - **Homes with light damage are not in the totals**, because they often include homes that were only flooded.
-- **Homes stop at 2023.** For 2024, BNPB has one number for heavy, medium and light damage together. It is on the page of
-  each region, but not on the map and not in a total.
+- **Homes stop at 2023.** For 2024 and 2025, BNPB has one number for heavy, medium and light damage together. It is on the
+  page of a region, but not on the map and not in a total.
 - **A disaster that is there twice counts once.** Until 2019, [DesInventar](https://www.desinventar.net/) has every
   disaster of BNPB's database. Two entries of one region within four days, with at least 3 victims each and almost the
   same number, count once. `data/corrections.csv` has our number, BNPB's stays in `data/disasters/`.

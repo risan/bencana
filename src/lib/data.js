@@ -57,6 +57,18 @@ const tables = new Map(
   ]),
 );
 
+// BNPB has some years only by province. The file of such a year has no row for a city or regency.
+const yearsWithCities = new Set(
+  years.filter((year) => [...tables.get(year).keys()].some((code) => code.includes('.'))),
+);
+export const CITY_YEARS = years.filter((year) => yearsWithCities.has(year));
+export const PROVINCE_YEARS = years.filter((year) => !yearsWithCities.has(year));
+export const LAST_CITY_YEAR = CITY_YEARS.at(-1);
+
+// The years that the site has numbers for. Only a province has those without cities.
+export const yearsOf = (code) => (code.includes('.') ? CITY_YEARS : years);
+export const lastYearOf = (code) => yearsOf(code).at(-1);
+
 const mapValues = (record, valueOf) =>
   Object.fromEntries(Object.entries(record).map(([field, value]) => [field, valueOf(value, field)]));
 // Null is a number that BNPB does not give for that year.
@@ -79,9 +91,13 @@ const citiesOf = Map.groupBy(
   (code) => code.slice(0, 2),
 );
 
-// The numbers of BNPB without our corrections. A province has the sum of its cities and regencies.
+// Null for a province in a year without cities, because it has its own row then.
+const partsOf = (code, year) => (yearsWithCities.has(year) ? citiesOf.get(code) : null);
+
+// The numbers of BNPB without our corrections. A province has the sum of its cities and regencies, or its own row for a
+// year without them.
 export function recordsIn(code, year) {
-  const records = (citiesOf.get(code) ?? [code]).map((city) => recordsOf(city, year));
+  const records = (partsOf(code, year) ?? [code]).map((part) => recordsOf(part, year));
 
   return mapValues(zeros.get(year), (zero, field) =>
     zero === null ? null : records.reduce((sum, record) => sum + record[field], 0),
@@ -90,7 +106,7 @@ export function recordsIn(code, year) {
 
 // What the site shows, with our corrections. `homes` and `light` are null for a year without them.
 export function numbersOf(code, year) {
-  const cities = citiesOf.get(code);
+  const cities = partsOf(code, year);
 
   if (cities) {
     const sums = sumOf(cities.map((city) => numbersOf(city, year)));
