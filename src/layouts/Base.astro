@@ -9,7 +9,7 @@ import { LOCALES, localizeHref, unlocalizedPath } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import PageData from './PageData.astro';
 import * as m from '../paraglide/messages.js';
-import { buildRelease } from '../vendor/ooops/upload-maps.mjs';
+import { buildRelease } from '../vendor/pagepatrol/upload-maps.mjs';
 
 const { title, description = m.site_description(), section, indexable = true, isWide = false, missing = false, alternatePath, zips, period = { start: FIRST_YEAR, end: LAST_YEAR } } = Astro.props;
 
