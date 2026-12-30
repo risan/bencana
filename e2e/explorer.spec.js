@@ -350,6 +350,8 @@ test('the animated map plays, waits at a great earthquake, and stops', async ({ 
 
   // The flashes of the last month are not on the map when it starts again.
   const restart = async () => {
+    // The fake clock has a frame every 16 ms. From the start of one, the first step is always as long.
+    await page.clock.runFor(16 - Math.floor(await page.evaluate(() => performance.now() % 16)));
     await button.click();
     await page.clock.runFor(17);
 
