@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { byName } from './parse.js';
-import { parseMeasure } from './parse-measure.js';
+import { byName, provincesByName } from './parse.js';
+import { checkRecap, parseMeasure } from './parse-measure.js';
 
 const names = byName([
   { code: '11.01', name: 'Kab. Aceh Selatan', type: 'kabupaten' },
@@ -53,4 +53,78 @@ test('a file that is not as expected stops the build', () => {
   assert.throws(() => parse([row('1101', 'ACEH SELATAN', ''), total]), /Not a number/);
   assert.throws(() => parse([first, second, total], 'Rumah Rusak', [...HEADINGS, 'LAIN']), /Other columns/);
   assert.throws(() => parse([first, second, total], 'Rumah Rusak', HEADINGS.with(7, 'LAIN')), /Other columns/);
+});
+
+const provinces = provincesByName([
+  { code: '11', name: 'Aceh', type: 'provinsi' },
+  { code: '34', name: 'DI Yogyakarta', type: 'provinsi' },
+]);
+const PROVINCE_HEADINGS = HEADINGS.with(0, 'No.').with(1, 'Kode Wilayah Provinsi').with(2, 'Provinsi');
+const parseProvinces = (
+  rows,
+  { title = 'Jumlah Korban Luka/Sakit', year = '2025', headings = PROVINCE_HEADINGS } = {},
+) =>
+  parseMeasure([[`${title} Akibat Bencana Menurut Provinsi Tahun ${year}`], headings, ...rows], {
+    title: 'Korban Luka/Sakit',
+    year: '2025',
+    names: provinces,
+    level: 'provinsi',
+  });
+const aceh = row('11', 'ACEH', '2', '3');
+const jogja = row('34', 'DAERAH ISTIMEWA YOGYAKARTA', '1');
+const indonesia = row('', 'INDONESIA', '3', '3');
+
+test('a province has the sum of all kinds of disaster', () => {
+  // As in the files, with empty cells at the end of a row.
+  assert.deepEqual(
+    [...parseProvinces([[...aceh, '', ''], jogja, indonesia])],
+    [
+      ['11', 5],
+      ['34', 1],
+    ],
+  );
+});
+
+test('a file by province that is not as expected stops the build', () => {
+  const all = [aceh, jogja, indonesia];
+
+  assert.throws(() => parseProvinces(all, { title: 'Jumlah Korban Hilang' }), /Another file/);
+  assert.throws(() => parseProvinces(all, { year: '2024' }), /Another file/);
+  assert.throws(() => parseProvinces(all, { headings: HEADINGS }), /Other columns/);
+  assert.throws(() => parseProvinces(all, { headings: [...PROVINCE_HEADINGS, 'LAIN'] }), /Other columns/);
+  assert.throws(() => parseProvinces([row('11', 'BALI'), jogja, indonesia]), /Not a new region/);
+  assert.throws(() => parseProvinces([row('12', 'ACEH'), jogja, indonesia]), /Not a new region/);
+  assert.throws(() => parseProvinces([aceh, aceh, indonesia]), /Not a new region/);
+  assert.throws(() => parseProvinces([row('11', 'ACEH', ''), indonesia]), /Not a number/);
+  assert.throws(() => parseProvinces([aceh, jogja]), /national total is null/);
+  assert.throws(() => parseProvinces([aceh, jogja, row('', 'INDONESIA', '3', '4')]), /add up to/);
+  assert.throws(() => parseProvinces([aceh, row('', 'INDONESIA', '2', '3')]), /Only 1 of 2 provinces/);
+});
+
+const RECAP =
+  'Kode Bencana,Jenis Bencana,Jumlah Kejadian,Meninggal,Hilang,Luka,Terdampak,Mengungsi,Rumah Rusak Berat,Rumah Rusak Sedang,Rumah Rusak Ringan,Satuan Pendidikan Rusak,Rumah Ibadat Rusak,Fasilitas Pelayanan Kesehatan Rusak,Kantor Rusak,Jembatan Rusak'.split(
+    ',',
+  );
+const sums = ['', 'Total', '9', '1', '2', '3', '4', '5', '6', '7', '8', '0', '0', '0', '0', '0'];
+const totals = { dead: 1, missing: 2, injured: 3, affected: 4, displaced: 5, homes_damaged: 6 + 7 + 8 };
+const recap = (lines, { year = '2025', headings = RECAP, expected = totals } = {}) =>
+  checkRecap([[`Rekapitulasi Jumlah Kejadian dan Dampak Bencana Tahun ${year}`], headings, ...lines], {
+    year: '2025',
+    totals: expected,
+  });
+
+test('the recap has the same totals as the other files', () => {
+  assert.doesNotThrow(() => recap([sums]));
+});
+
+test('a recap that is not as expected stops the build', () => {
+  assert.throws(() => recap([sums], { year: '2024' }), /Another file/);
+  assert.throws(() => recap([sums], { headings: RECAP.with(3, 'LAIN') }), /Other columns/);
+  assert.throws(() => recap([]), /0 totals/);
+  assert.throws(() => recap([sums, sums]), /2 totals/);
+  assert.throws(() => recap([sums.with(3, '')]), /Not a number/);
+
+  for (const field of Object.keys(totals)) {
+    assert.throws(() => recap([sums], { expected: { ...totals, [field]: 0 } }), new RegExp(`for ${field},`));
+  }
 });

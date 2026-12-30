@@ -26,6 +26,7 @@ const OTHER_NAMES = {
   PANGKAJENEKEPULAUAN: 'PANGKAJENEDANKEPULAUAN',
   MAHAKAMHULU: 'MAHAKAMULU',
   KEPULAUANSIAUTAGULANDANGBIARO: 'KEPSIAUTAGULANDANGBIARO',
+  DAERAHISTIMEWAYOGYAKARTA: 'DIYOGYAKARTA',
 };
 
 export function keyOf(name) {
@@ -42,6 +43,9 @@ export function keyOf(name) {
 // 1101 is Simeulue for BPS, and Aceh Selatan for the ministry.
 export const byName = (regions) =>
   new Map(regions.filter(({ type }) => type !== 'provinsi').map((region) => [keyOf(region.name), region]));
+
+export const provincesByName = (regions) =>
+  new Map(regions.filter(({ type }) => type === 'provinsi').map((region) => [keyOf(region.name), region]));
 
 // Papua had two provinces until 2022, with codes of BPS that are gone today. There, only the name counts.
 const isPapua = (code) => code.startsWith('9');
