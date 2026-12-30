@@ -21,7 +21,7 @@ The files of [2024](https://data.bnpb.go.id/dataset/36d9a6b5-9755-4515-8f8d-16e2
 `data/disasters/2024.csv`) refuse programs. Save the files `...-menurut-kabupaten-2024.xlsx` by hand in `raw/2024/`, then
 run `node scrapers/build.js 2024`.
 
-For 2025, BNPB has numbers only by province: there is nothing by city or regency. Save the files
+For [2025](https://data.bnpb.go.id/dataset/kompilasi-data-kejadian-dan-dampak-bencana-2025), BNPB has numbers only by province: there is nothing by city or regency. Save the files
 `jumlah-...-menurut-provinsi-2025.xlsx` and `rekapitulasi-...-menurut-provinsi-2025.xlsx` in `raw/2025/`, then run
 `node scrapers/build.js 2025`. `data/disasters/2025.csv` has a row for each province, with the dead, missing, injured,
 affected, displaced and damaged homes. The site sees from the rows whether a year has cities or only provinces. When the

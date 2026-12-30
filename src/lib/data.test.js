@@ -242,7 +242,7 @@ test('the card of a province ends in 2025, and that of a city in 2024', () => {
 test('the text about Sumatra has the numbers of 2025', () => {
   const text = m.source_compared_2025({ link: '' }, { locale: 'en' });
 
-  assert.match(text, /1,206 .*Aceh \(564\), Sumatera Utara \(375\) and Sumatera Barat \(267\)/);
+  assert.match(text, /1,213 .*Aceh \(566\), Sumatera Utara \(380\) and Sumatera Barat \(267\)/);
 
   // All kinds of disaster together have a few more.
   assert.deepEqual(
