@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bencana.risanb.com/sitemap.xml
+Sitemap: https://bencana.datatins.com/sitemap.xml

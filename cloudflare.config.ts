@@ -5,7 +5,7 @@ export default defineConfig({
   worker: {
     name: 'bencana',
     compatibilityDate: '2026-12-01',
-    domains: ['bencana.risanb.com'],
+    domains: ['bencana.datatins.com'],
     workersDev: false,
     assets: { notFoundHandling: '404-page' },
   },

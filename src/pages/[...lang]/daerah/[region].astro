@@ -56,7 +56,7 @@ const figures = [
   [periodLabel(m.measure_homes(), LAST_HOMES_YEAR, lastYear, locale), total.homes, ''],
   [periodLabel(m.homes_light(), LAST_HOMES_YEAR, lastYear, locale), total.light, ''],
 ];
-const wilayah = anchor(`https://wilayah.risanb.com/kode/${code}/`, name);
+const wilayah = anchor(`https://wilayah.datatins.com/kode/${code}/`, name);
 const facts = { link: wilayah, population: number(population) };
 const provinceLink = isProvince(region)
   ? null

@@ -3,9 +3,9 @@ import test from 'node:test';
 import { ORIGIN, startErrorReports } from './errors.js';
 
 test('error reports are off everywhere except on the live site', () => {
-  assert.equal(ORIGIN, 'https://bencana.risanb.com');
+  assert.equal(ORIGIN, 'https://bencana.datatins.com');
 
-  for (const origin of [undefined, 'http://localhost:4321', 'https://preview.bencana.risanb.com', `${ORIGIN}:8443`]) {
+  for (const origin of [undefined, 'http://localhost:4321', 'https://preview.bencana.datatins.com', `${ORIGIN}:8443`]) {
     assert.equal(startErrorReports({ origin }), null);
   }
 });

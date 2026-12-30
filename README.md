@@ -1,7 +1,7 @@
 # Bencana
 
-[bencana.risanb.com](https://bencana.risanb.com): deaths and damaged homes from disasters in every province, city and regency of Indonesia since 2013. The numbers come
-from BNPB, the national disaster agency. It also has the strong earthquakes near each of them since 1973, from the U.S. Geological Survey. A sister site of [Wilayah ID](https://wilayah.risanb.com/).
+[bencana.datatins.com](https://bencana.datatins.com): deaths and damaged homes from disasters in every province, city and regency of Indonesia since 2013. The numbers come
+from BNPB, the national disaster agency. It also has the strong earthquakes near each of them since 1973, from the U.S. Geological Survey. A sister site of [Wilayah ID](https://wilayah.datatins.com/).
 
 ## Data
 
