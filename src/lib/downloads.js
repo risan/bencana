@@ -4,8 +4,8 @@ import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { DATA_DIR, years } from './data.js';
 
-// BNPB did not say the licence of the files of 2025 when we saved them. ODbL is that of the files of 2024.
-export const LICENCE_2025 = { name: 'ODbL', url: 'https://opendatacommons.org/licenses/odbl/1-0/' };
+// From BNPB's page of these files. Those of 2024 have another one: ODbL.
+export const LICENCE_2025 = { name: 'ODC-By', url: 'https://opendatacommons.org/licenses/by/1-0/' };
 
 export const FILES = ['regions', 'earthquakes', 'events', 'corrections', 'doubts', ...years.map(String)];
 

@@ -26,8 +26,8 @@ For [2025](https://data.bnpb.go.id/dataset/kompilasi-data-kejadian-dan-dampak-be
 `node scrapers/build.js 2025`. `data/disasters/2025.csv` has a row for each province, with the dead, missing, injured,
 affected, displaced and damaged homes. The site sees from the rows whether a year has cities or only provinces. When the
 files `...-menurut-kabupaten-2025.xlsx` are in `raw/2025/`, the scraper reads those. Their form is not known yet, so it
-may stop. Tests pin the published numbers of a year, so they need the new numbers then. The licence that the site names for
-2025 is `LICENCE_2025` in `src/lib/downloads.js`.
+may stop. Tests pin the published numbers of a year, so they need the new numbers then. The licence
+of the files of 2025 is [ODC-By](https://opendatacommons.org/licenses/by/1-0/).
 
 Rules that keep the numbers right:
 
