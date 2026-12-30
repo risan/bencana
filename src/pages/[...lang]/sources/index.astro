@@ -1,7 +1,7 @@
 ---
-import Sumatra2025 from '../../../components/Sumatra2025.astro';
 import Base from '../../../layouts/Base.astro';
-import { corrections, doubts, FIRST_YEAR, LAST_YEAR, regions } from '../../../lib/data.js';
+import { corrections, doubts, FIRST_YEAR, LAST_YEAR, PROVINCE_YEARS, regions } from '../../../lib/data.js';
+import { LICENCE_2025 } from '../../../lib/downloads.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import * as m from '../../../paraglide/messages.js';
 
@@ -11,8 +11,11 @@ const locale = Astro.currentLocale ?? 'id';
 const period = { start: FIRST_YEAR, end: LAST_YEAR };
 const catalogue = anchor('https://data.bnpb.go.id/dataset/jumlah-kejadian-dan-dampak-bencana-tahun-2023', 'data.bnpb.go.id');
 const newer = anchor('https://data.bnpb.go.id/dataset/36d9a6b5-9755-4515-8f8d-16e29843abc4', '2024');
+const newest = anchor('https://data.bnpb.go.id/dataset/kompilasi-data-kejadian-dan-dampak-bencana-2025', '2025');
 const odbl = anchor('https://opendatacommons.org/licenses/odbl/1-0/', 'ODbL');
 const licence = anchor('https://creativecommons.org/licenses/by/4.0/', 'CC BY');
+const latest = anchor(LICENCE_2025.url, LICENCE_2025.name);
+const sumatra = anchor('https://nu.or.id/nasional/korban-banjir-dan-longsor-aceh-sumatra-capai-1-204-jiwa-bnpb-kebut-huntara-AyRvs', 'NU Online');
 const yearbook = anchor('https://www.bnpb.go.id/storage/app/media/Buletin%20Info%20Bencana/Buku%20Data%20Bencana/Buku%20Data%20Bencana%20Indonesia%202023_compressed.pdf', m.yearbook_link());
 const sukabumi = anchor('https://megapolitan.antaranews.com/berita/332666/sepanjang-2024-terjadi-1488-kejadian-bencana-di-sukabumi', 'Antara');
 const wilayah = anchor('https://wilayah.risanb.com/', 'Wilayah ID');
@@ -33,9 +36,9 @@ const bnpb = anchor('https://bnpb.go.id/', 'bnpb.go.id');
   <p class="lede">{m.sources_lede()}</p>
   <div class="prose">
     <h2>{m.source_data_title()}</h2>
-    <p set:html={m.source_data({ link: catalogue, newer, licence, odbl, ...period })} />
+    <p set:html={m.source_data({ link: catalogue, newer, newest, licence, odbl, latest, ...period })} />
+    {PROVINCE_YEARS.map((year) => <p>{m.source_provinces_only({ year })}</p>)}
     <p>{m.source_newer({ next: LAST_YEAR + 1 })}</p>
-    <Sumatra2025 />
     <p set:html={m.source_now({ link: bnpb })} />
     <h2>{m.source_meaning_title()}</h2>
     <p>{m.source_victims()}</p>
@@ -48,6 +51,12 @@ const bnpb = anchor('https://bnpb.go.id/', 'bnpb.go.id');
     <h2>{m.source_checks_title()}</h2>
     <p>{m.source_checks()}</p>
     <p>{m.source_checks_2024()}</p>
+    {PROVINCE_YEARS.includes(2025) && (
+      <>
+        <p>{m.source_checks_2025()}</p>
+        <p set:html={m.source_compared_2025({ link: sumatra })} />
+      </>
+    )}
     <p set:html={m.source_compared({ yearbook, un, antara })} />
     <p set:html={m.source_compared_2024({ un })} />
     <p>{m.source_same()}</p>

@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import DisasterExplorer from '../../components/DisasterExplorer.vue';
-import { corrections, doubts, FIRST_YEAR, isProvince, LAST_HOMES_YEAR, LAST_YEAR, numbersOf, regions, years } from '../../lib/data.js';
+import { corrections, doubts, FIRST_YEAR, isProvince, LAST_CITY_YEAR, LAST_HOMES_YEAR, LAST_YEAR, numbersOf, PROVINCE_YEARS, regions, years, yearsOf } from '../../lib/data.js';
 import { anchor, localePaths, localizeHref } from '../../lib/i18n.js';
 import * as m from '../../paraglide/messages.js';
 
@@ -12,17 +12,18 @@ const provinces = regions.filter(isProvince).length;
 const numbers = Object.fromEntries(
   regions.map(({ code }) => [
     code,
-    years
+    yearsOf(code)
       .map((year) => [year, numbersOf(code, year)])
       .filter(([, { victims, injured, homes }]) => victims + injured + homes > 0)
       .map(([year, { victims, injured, homes }]) => [year, victims, injured, homes]),
   ]),
 );
 const measures = { victims: m.measure_victims(), homes: m.measure_homes() };
+const counts = { provinces, cities: regions.length - provinces, start: FIRST_YEAR, end: LAST_YEAR, homes_end: LAST_HOMES_YEAR };
 const labels = {
   locale,
   title: m.home_title(),
-  lede: m.home_lede({ provinces, cities: regions.length - provinces, start: FIRST_YEAR, end: LAST_YEAR, homes_end: LAST_HOMES_YEAR }),
+  lede: LAST_CITY_YEAR === LAST_YEAR ? m.home_lede(counts) : m.home_lede_apart({ ...counts, cities_end: LAST_CITY_YEAR }),
   measures,
   facts: { ...measures, injured: m.measure_injured() },
   measuresLabel: m.measures_label(),
@@ -38,6 +39,7 @@ const labels = {
   allYears: m.all_years(),
   search: m.search_region(),
   noMatches: m.no_matches(),
+  provincesOnly: m.provinces_only({ year: '{year}' }),
   corrected: m.corrected(),
   doubtful: m.doubtful(),
   open: m.open_page(),
@@ -61,6 +63,7 @@ const labels = {
       href: localizeHref(`/daerah/${region.slug}/`, locale),
     }))}
     years={years.toReversed()}
+    provinceYears={PROVINCE_YEARS}
     lastHomesYear={LAST_HOMES_YEAR}
     numbers={numbers}
     corrections={corrections.map(({ code, year, counted }) => ({ code, year, fields: Object.keys(counted) }))}

@@ -1,9 +1,9 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { LAST_YEAR, regions } from '../../../lib/data.js';
-import { allZip, csvOf, FILES } from '../../../lib/downloads.js';
+import { LAST_CITY_YEAR, PROVINCE_YEARS, regions } from '../../../lib/data.js';
+import { allZip, csvOf, FILES, LICENCE_2025 } from '../../../lib/downloads.js';
 import { formatBytes, formatNumber } from '../../../lib/format.js';
-import { localePaths } from '../../../lib/i18n.js';
+import { anchor, localePaths } from '../../../lib/i18n.js';
 import { icon } from '../../../lib/icons.js';
 import * as m from '../../../paraglide/messages.js';
 
@@ -18,7 +18,7 @@ const csvFiles = FILES.toReversed().map((name) => {
   return {
     name: `${name}.csv`,
     href: `/csv/${name}.csv`,
-    contents: TEXTS[name] ?? m.csv_year({ year: name }),
+    contents: TEXTS[name] ?? (PROVINCE_YEARS.includes(Number(name)) ? m.csv_year_provinces({ year: name }) : m.csv_year({ year: name })),
     rows: csv.trim().split('\n').length - 1,
     bytes: csv.length,
   };
@@ -35,7 +35,7 @@ const files = [
 ];
 const example = regions.find(({ slug }) => slug === 'kota-bandung');
 const JSON_FILES = [
-  [`/api/years/${LAST_YEAR}.json`, m.json_year()],
+  [`/api/years/${LAST_CITY_YEAR}.json`, m.json_year()],
   [`/api/regions/${example.code}.json`, m.json_region({ name: example.name })],
 ];
 ---
@@ -75,11 +75,13 @@ const JSON_FILES = [
     </ul>
     <p class="muted small">{m.download_columns()}</p>
     <p class="muted small">{m.download_raw()}</p>
-    <p class="muted small">{m.download_2024()}</p>
+    <p class="muted small" set:html={m.download_2024({ latest: anchor(LICENCE_2025.url, LICENCE_2025.name) })} />
+    {PROVINCE_YEARS.map((year) => <p class="muted small">{m.download_provinces_only({ year })}</p>)}
     <p class="muted small">{m.download_earthquakes()}</p>
 
     <h2>{m.json_title()}</h2>
     <p class="muted small">{m.json_fields()}</p>
+    {PROVINCE_YEARS.map((year) => <p class="muted small">{m.json_provinces_only({ year })}</p>)}
     <div class="table-scroll">
       <table class="tbl">
         <thead><tr><th scope="col">{m.col_file()}</th><th scope="col">{m.download_contents()}</th></tr></thead>

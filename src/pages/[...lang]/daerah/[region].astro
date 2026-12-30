@@ -1,9 +1,8 @@
 ---
 import EarthquakeTable from '../../../components/EarthquakeTable.astro';
-import Sumatra2025 from '../../../components/Sumatra2025.astro';
 import Base from '../../../layouts/Base.astro';
 import { periodLabel, totalOf } from '../../../lib/api.js';
-import { correctionsIn, doubtsIn, eventsOf, FIRST_YEAR, isProvince, LAST_HOMES_YEAR, LAST_YEAR, numbersOf, recordsIn, recordsOf, regions, years } from '../../../lib/data.js';
+import { correctionsIn, doubtsIn, eventsOf, FIRST_YEAR, isProvince, LAST_HOMES_YEAR, lastYearOf, numbersOf, PROVINCE_YEARS, recordsIn, recordsOf, regions, yearsOf } from '../../../lib/data.js';
 import { mostFelt, quakesNear } from '../../../lib/earthquakes.js';
 import { formatNumber } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
@@ -35,7 +34,8 @@ const fixes = correctionsIn(code).flatMap(({ code: other, year, counted, reason,
     url,
   };
 });
-const history = years.toReversed().map((year) => ({
+const lastYear = lastYearOf(code);
+const history = yearsOf(code).toReversed().map((year) => ({
   year,
   ...numbersOf(code, year),
   damaged: recordsIn(code, year).homes_damaged,
@@ -46,28 +46,35 @@ const total = totalOf(code);
 const most = Math.max(...history.map(({ victims }) => victims));
 const worstYears = history.filter(({ victims }) => victims === most).map(({ year }) => year);
 const highest = { victims: most, homes: Math.max(...history.map(({ homes }) => homes)) };
-const period = { start: FIRST_YEAR, end: LAST_YEAR, homes_end: LAST_HOMES_YEAR };
+const period = { start: FIRST_YEAR, end: lastYear, homes_end: LAST_HOMES_YEAR };
 const totals = { name, victims: number(total.victims), homes: number(total.homes), ...period };
 const lede = fixes.length ? m.region_lede_corrected(totals) : m.region_lede(totals);
 const mapQuery = new URLSearchParams({ ...(isProvince(region) && { tingkat: 'provinsi' }), daerah: code });
 const figures = [
   [m.measure_victims(), total.victims, most ? m.worst_year({ year: worstYears.toReversed().join(', '), count: number(most) }) : ''],
   [m.measure_injured(), total.injured, ''],
-  [periodLabel(m.measure_homes(), LAST_HOMES_YEAR, locale), total.homes, ''],
-  [periodLabel(m.homes_light(), LAST_HOMES_YEAR, locale), total.light, ''],
+  [periodLabel(m.measure_homes(), LAST_HOMES_YEAR, lastYear, locale), total.homes, ''],
+  [periodLabel(m.homes_light(), LAST_HOMES_YEAR, lastYear, locale), total.light, ''],
 ];
 const wilayah = anchor(`https://wilayah.risanb.com/kode/${code}/`, name);
-const intro = isProvince(region)
-  ? m.region_intro_province({ link: wilayah, population: number(population) })
-  : m.region_intro({
-      link: wilayah,
-      province: anchor(localizeHref(`/daerah/${regions.find((other) => other.code === region.provinceCode).slug}/`, locale), province),
-      population: number(population),
-    });
+const facts = { link: wilayah, population: number(population) };
+const provinceLink = isProvince(region)
+  ? null
+  : anchor(localizeHref(`/daerah/${regions.find((other) => other.code === region.provinceCode).slug}/`, locale), province);
+const provinceIntro = PROVINCE_YEARS.length
+  ? m.region_intro_province_apart({ ...facts, years: PROVINCE_YEARS.join(', '), end: PROVINCE_YEARS[0] - 1 })
+  : m.region_intro_province(facts);
+const intro = provinceLink ? m.region_intro({ ...facts, province: provinceLink }) : provinceIntro;
+// What BNPB has for the province in the years that it has nothing for this city or regency.
+const notices = provinceLink
+  ? PROVINCE_YEARS.map((year) =>
+      m.province_only_notice({ year, name, province: provinceLink, victims: number(numbersOf(region.provinceCode, year).victims) }),
+    )
+  : [];
 const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
 ---
 
-<Base title={m.region_title({ name })} description={lede} section="regions">
+<Base title={m.region_title({ name })} description={lede} section="regions" period={{ start: FIRST_YEAR, end: lastYear }}>
   <h1 class="page-title">{m.region_title({ name })}</h1>
   <p class="lede">{lede}</p>
   <p class="muted small" set:html={intro} />
@@ -75,7 +82,7 @@ const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
     <a class="btn" href={localizeHref(`/?${mapQuery}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
     <a class="btn" href={`/api/regions/${code}.json`} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />JSON</a>
   </p>
-  {['11', '12', '13'].includes(region.provinceCode ?? code) && <Sumatra2025 />}
+  {notices.map((notice) => <p class="notice"><span set:html={notice} /></p>)}
   {fixes.map(({ title, changes, reason, url }) => (
     <p class="notice">
       <span>
@@ -209,8 +216,12 @@ const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
   @media (max-width: 719px) {
     .history th,
     .history td {
-      padding: var(--s-3) var(--s-2) var(--s-3) var(--s-3);
+      padding: var(--s-3) var(--s-2);
       white-space: normal;
+    }
+
+    .history tr > :first-child {
+      padding-left: var(--s-3);
     }
 
     .history thead th {

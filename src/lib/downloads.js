@@ -4,6 +4,9 @@ import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { DATA_DIR, years } from './data.js';
 
+// From BNPB's page of these files. Those of 2024 have another one: ODbL.
+export const LICENCE_2025 = { name: 'ODC-By', url: 'https://opendatacommons.org/licenses/by/1-0/' };
+
 export const FILES = ['regions', 'earthquakes', 'events', 'corrections', 'doubts', ...years.map(String)];
 
 export const csvOf = (name) =>

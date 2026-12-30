@@ -3,12 +3,13 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
 import { FIELDS } from '../src/lib/disasters.js';
-import { parseMeasure } from './parse-measure.js';
-import { byName, parseProvince } from './parse.js';
+import { checkRecap, parseMeasure } from './parse-measure.js';
+import { byName, parseProvince, provincesByName } from './parse.js';
 import { readSheet } from './xlsx.js';
 
 const regions = parseCsv(readFileSync('data/regions.csv', 'utf8'));
 const names = byName(regions);
+const provinceNames = provincesByName(regions);
 const provinces = regions.filter(({ type }) => type === 'provinsi').map(({ code }) => code);
 const wanted = process.argv.slice(2);
 const years = readdirSync('raw').filter((name) => /^\d{4}$/.test(name) && (!wanted.length || wanted.includes(name)));
@@ -16,6 +17,9 @@ const problems = [];
 
 // From 2024, a file for each number: its title, and the start of its name. Homes are not split into heavy, medium and
 // light damage, and the file with offices is not the same as the public buildings of the years before.
+//
+// A year has these files per city and regency. Until BNPB publishes those, it has them per province, with a recap that has
+// the schools, clinics and places of worship for the whole country only.
 const MEASURES = {
   dead: ['Korban Meninggal Dunia', 'korban-meninggal-dunia'],
   missing: ['Korban Hilang', 'korban-hilang'],
@@ -27,16 +31,51 @@ const MEASURES = {
   worship: ['Rumah Ibadat yang Rusak', 'rumah-ibadat-yang-rusak'],
   homes_damaged: ['Rumah Rusak', 'rumah-rusak'],
 };
+// Since 2025, BNPB names two files in another way.
+const RENAMED = { dead: ['Korban Meninggal', 'korban-meninggal'], injured: ['Korban Luka/Sakit', 'korban-luka'] };
+const COUNTRY_ONLY = ['schools', 'clinics', 'worship'];
 
 function tableByMeasure(year) {
   const columns = [...FIELDS, 'homes_damaged'];
   const found = {};
+  const kinds = {};
+  const hasRegencies = readdirSync(path.join('raw', year)).some((name) =>
+    name.endsWith(`-menurut-kabupaten-${year}.xlsx`),
+  );
+  const level = hasRegencies ? 'kabupaten' : 'provinsi';
+  const measures = Object.entries(Number(year) >= 2025 ? { ...MEASURES, ...RENAMED } : MEASURES).filter(
+    ([field]) => hasRegencies || !COUNTRY_ONLY.includes(field),
+  );
+  const read = (name, options) => readSheet(readFileSync(name), { sheet: 2, ...options });
 
-  for (const [field, [title, name]] of Object.entries(MEASURES)) {
-    const file = path.join('raw', year, `jumlah-${name}-akibat-bencana-menurut-kabupaten-${year}.xlsx`);
+  for (const [field, [title, name]] of measures) {
+    const file = path.join('raw', year, `jumlah-${name}-akibat-bencana-menurut-${level}-${year}.xlsx`);
 
     try {
-      found[field] = parseMeasure(readSheet(readFileSync(file), { sheet: 2, hasPlaces: true }), { title, year, names });
+      const measure = parseMeasure(read(file, { hasPlaces: true }), {
+        title,
+        year,
+        level,
+        names: hasRegencies ? names : provinceNames,
+      });
+
+      found[field] = measure.numbers;
+      kinds[field] = measure.kinds;
+    } catch (error) {
+      problems.push(`${file}: ${error.message}`);
+    }
+  }
+
+  // Only with every file, so a file that stops the build does not stop the recap too.
+  if (!hasRegencies && Object.keys(found).length === measures.length) {
+    const file = path.join(
+      'raw',
+      year,
+      `rekapitulasi-jumlah-kejadian-dan-dampak-bencana-menurut-provinsi-${year}.xlsx`,
+    );
+
+    try {
+      checkRecap(read(file), { year, kinds });
     } catch (error) {
       problems.push(`${file}: ${error.message}`);
     }

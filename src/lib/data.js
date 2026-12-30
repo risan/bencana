@@ -45,17 +45,43 @@ export const corrections = read('corrections.csv').map(({ code, year, victims, h
 export const correctionsIn = (code) =>
   corrections.filter((item) => item.code === code || item.code.startsWith(`${code}.`));
 
-const tables = new Map(
-  years.map((year) => [
-    year,
-    new Map(
-      read(`disasters/${year}.csv`).map(({ code, ...texts }) => [
-        code,
-        Object.fromEntries(Object.entries(texts).map(([field, text]) => [field, text === '' ? null : Number(text)])),
-      ]),
-    ),
-  ]),
+function tableOf(year) {
+  const rows = read(`disasters/${year}.csv`);
+  const table = new Map(
+    rows.map(({ code, ...texts }) => [
+      code,
+      Object.fromEntries(Object.entries(texts).map(([field, text]) => [field, text === '' ? null : Number(text)])),
+    ]),
+  );
+
+  // A second row would replace the first, and one city would hide the numbers of every province.
+  if (table.size !== rows.length || new Set(rows.map(({ code }) => code.includes('.'))).size > 1) {
+    throw new Error(`data/disasters/${year}.csv has a region twice, or both provinces and cities`);
+  }
+
+  return table;
+}
+
+const tables = new Map(years.map((year) => [year, tableOf(year)]));
+
+// BNPB has some years only by province. The file of such a year has no row for a city or regency.
+const yearsWithCities = new Set(
+  years.filter((year) => [...tables.get(year).keys()].some((code) => code.includes('.'))),
 );
+export const CITY_YEARS = years.filter((year) => yearsWithCities.has(year));
+export const PROVINCE_YEARS = years.filter((year) => !yearsWithCities.has(year));
+export const LAST_CITY_YEAR = CITY_YEARS.at(-1);
+
+// Such a year has every province. A missing one would show as zeros.
+for (const year of PROVINCE_YEARS) {
+  if (String([...tables.get(year).keys()].sort()) !== String([...provinceNames.keys()].sort())) {
+    throw new Error(`data/disasters/${year}.csv does not have exactly one row for each province`);
+  }
+}
+
+// The years that the site has numbers for. Only a province has those without cities.
+export const yearsOf = (code) => (code.includes('.') ? CITY_YEARS : years);
+export const lastYearOf = (code) => yearsOf(code).at(-1);
 
 const mapValues = (record, valueOf) =>
   Object.fromEntries(Object.entries(record).map(([field, value]) => [field, valueOf(value, field)]));
@@ -79,9 +105,13 @@ const citiesOf = Map.groupBy(
   (code) => code.slice(0, 2),
 );
 
-// The numbers of BNPB without our corrections. A province has the sum of its cities and regencies.
+// Null for a province in a year without cities, because it has its own row then.
+const partsOf = (code, year) => (yearsWithCities.has(year) ? citiesOf.get(code) : null);
+
+// The numbers of BNPB without our corrections. A province has the sum of its cities and regencies, or its own row for a
+// year without them.
 export function recordsIn(code, year) {
-  const records = (citiesOf.get(code) ?? [code]).map((city) => recordsOf(city, year));
+  const records = (partsOf(code, year) ?? [code]).map((part) => recordsOf(part, year));
 
   return mapValues(zeros.get(year), (zero, field) =>
     zero === null ? null : records.reduce((sum, record) => sum + record[field], 0),
@@ -90,7 +120,7 @@ export function recordsIn(code, year) {
 
 // What the site shows, with our corrections. `homes` and `light` are null for a year without them.
 export function numbersOf(code, year) {
-  const cities = citiesOf.get(code);
+  const cities = partsOf(code, year);
 
   if (cities) {
     const sums = sumOf(cities.map((city) => numbersOf(city, year)));
