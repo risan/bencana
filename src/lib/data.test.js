@@ -61,7 +61,7 @@ test('a big disaster has its year, its regions and a source', () => {
 test('the card on Wilayah ID has ready texts', () => {
   const card = doorJson(of('kab-cianjur'));
 
-  assert.equal(card.url.en, 'https://bencana.risanb.com/en/daerah/kab-cianjur/');
+  assert.equal(card.url.en, 'https://bencana.datatins.com/en/daerah/kab-cianjur/');
   assert.deepEqual(card.note, { id: 'Bencana 2013–2024', en: 'Disasters 2013–2024' });
   assert.deepEqual(
     card.figures.map(({ label }) => label),

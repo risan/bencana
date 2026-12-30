@@ -59,7 +59,7 @@ export const totalOf = (code) => sumOf(yearsOf(code).map((year) => numbersOf(cod
 export const periodLabel = (label, end, last, locale) =>
   end === last ? label : `${label}, ${m.period({ start: FIRST_YEAR, end }, { locale })}`;
 
-const ORIGIN = 'https://bencana.risanb.com';
+const ORIGIN = 'https://bencana.datatins.com';
 const inEach = (textOf) => Object.fromEntries(LOCALES.map((locale) => [locale, textOf(locale)]));
 
 // What Wilayah ID shows on its page of this region. All sites that it opens have this form, with ready texts.

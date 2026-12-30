@@ -5,7 +5,7 @@ import vue from '@astrojs/vue';
 import { defineConfig } from 'astro/config';
 import { publishMaps } from './src/vendor/pagepatrol/upload-maps.mjs';
 
-const SITE = 'https://bencana.risanb.com';
+const SITE = 'https://bencana.datatins.com';
 
 // Astro only writes the root 404 page as 404.html. Cloudflare serves the nearest 404.html up the path, so /en/ needs its own.
 const englishNotFoundPage = {
