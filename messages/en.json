@@ -58,7 +58,7 @@
   "legend_homes": "Homes with heavy or medium damage",
   "total_victims": "{count} people in all of Indonesia, {period}.",
   "total_homes": "{count} homes with heavy or medium damage in all of Indonesia, {period}.",
-  "explain_victims": "Often, one big disaster caused almost all the dead and missing people in a region.",
+  "explain_victims": "Often, almost everyone who died or went missing in a region did so in one big disaster.",
   "explain_homes": "Heavy and medium damage. Light damage is not in it, because it often includes homes that were only flooded. The year 2024 is not here, because BNPB does not separate light damage.",
   "all_years": "All",
   "map_label": "Map of disasters",
