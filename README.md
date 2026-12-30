@@ -7,7 +7,7 @@ from BNPB, the national disaster agency. It also has the strong earthquakes near
 
 | File | Contents |
 | --- | --- |
-| `data/disasters/<year>.csv` | The numbers of BNPB for each city and regency. No row means that nothing was recorded. 2025 has each province instead. |
+| `data/disasters/<year>.csv` | The numbers of BNPB for each city and regency; no row means that nothing was recorded there. A year that BNPB has only by province, such as 2025, has a row for every province instead. |
 | `data/corrections.csv` | Where the site has another number of victims or homes than BNPB, and why |
 | `data/doubts.csv` | Numbers of BNPB that look wrong, without a better one |
 | `data/events.csv` | Big disasters that the pages name, each with a source |
@@ -26,7 +26,8 @@ For [2025](https://data.bnpb.go.id/dataset/kompilasi-data-kejadian-dan-dampak-be
 `node scrapers/build.js 2025`. `data/disasters/2025.csv` has a row for each province, with the dead, missing, injured,
 affected, displaced and damaged homes. The site sees from the rows whether a year has cities or only provinces. When the
 files `...-menurut-kabupaten-2025.xlsx` are in `raw/2025/`, the scraper reads those. Their form is not known yet, so it
-may stop. The licence that the site names for 2025 is `LICENCE_2025` in `src/lib/downloads.js`.
+may stop. Tests pin the published numbers of a year, so they need the new numbers then. The licence that the site names for
+2025 is `LICENCE_2025` in `src/lib/downloads.js`.
 
 Rules that keep the numbers right:
 

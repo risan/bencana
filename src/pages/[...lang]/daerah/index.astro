@@ -1,6 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { isProvince, regions } from '../../../lib/data.js';
+import { FIRST_YEAR, isProvince, LAST_CITY_YEAR, LAST_YEAR, regions } from '../../../lib/data.js';
 import { localePaths, localizeHref } from '../../../lib/i18n.js';
 import * as m from '../../../paraglide/messages.js';
 
@@ -8,11 +8,12 @@ export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'id';
 const hrefOf = ({ slug }) => localizeHref(`/daerah/${slug}/`, locale);
+const lede = LAST_CITY_YEAR === LAST_YEAR ? m.regions_lede() : m.regions_lede_apart({ start: FIRST_YEAR, end: LAST_YEAR, cities_end: LAST_CITY_YEAR });
 ---
 
-<Base title={m.regions_title()} description={m.regions_lede()} section="regions">
+<Base title={m.regions_title()} description={lede} section="regions">
   <h1 class="page-title">{m.regions_title()}</h1>
-  <p class="lede">{m.regions_lede()}</p>
+  <p class="lede">{lede}</p>
   <div class="provinces">
     {regions.filter(isProvince).map((province) => (
       <section>

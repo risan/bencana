@@ -65,6 +65,13 @@ export const CITY_YEARS = years.filter((year) => yearsWithCities.has(year));
 export const PROVINCE_YEARS = years.filter((year) => !yearsWithCities.has(year));
 export const LAST_CITY_YEAR = CITY_YEARS.at(-1);
 
+// Such a year has every province. A missing one would show as zeros.
+for (const year of PROVINCE_YEARS) {
+  if (String([...tables.get(year).keys()].sort()) !== String([...provinceNames.keys()].sort())) {
+    throw new Error(`data/disasters/${year}.csv does not have exactly one row for each province`);
+  }
+}
+
 // The years that the site has numbers for. Only a province has those without cities.
 export const yearsOf = (code) => (code.includes('.') ? CITY_YEARS : years);
 export const lastYearOf = (code) => yearsOf(code).at(-1);

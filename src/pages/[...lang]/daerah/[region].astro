@@ -216,8 +216,12 @@ const width = (value, most) => `width: ${most ? (value / most) * 100 : 0}%`;
   @media (max-width: 719px) {
     .history th,
     .history td {
-      padding: var(--s-3) var(--s-2) var(--s-3) var(--s-3);
+      padding: var(--s-3) var(--s-2);
       white-space: normal;
+    }
+
+    .history tr > :first-child {
+      padding-left: var(--s-3);
     }
 
     .history thead th {

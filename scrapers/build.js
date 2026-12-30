@@ -38,6 +38,7 @@ const COUNTRY_ONLY = ['schools', 'clinics', 'worship'];
 function tableByMeasure(year) {
   const columns = [...FIELDS, 'homes_damaged'];
   const found = {};
+  const kinds = {};
   const hasRegencies = readdirSync(path.join('raw', year)).some((name) =>
     name.endsWith(`-menurut-kabupaten-${year}.xlsx`),
   );
@@ -51,29 +52,30 @@ function tableByMeasure(year) {
     const file = path.join('raw', year, `jumlah-${name}-akibat-bencana-menurut-${level}-${year}.xlsx`);
 
     try {
-      found[field] = parseMeasure(read(file, { hasPlaces: true }), {
+      const measure = parseMeasure(read(file, { hasPlaces: true }), {
         title,
         year,
         level,
         names: hasRegencies ? names : provinceNames,
       });
+
+      found[field] = measure.numbers;
+      kinds[field] = measure.kinds;
     } catch (error) {
       problems.push(`${file}: ${error.message}`);
     }
   }
 
-  if (!hasRegencies) {
+  // Only with every file, so a file that stops the build does not stop the recap too.
+  if (!hasRegencies && Object.keys(found).length === measures.length) {
     const file = path.join(
       'raw',
       year,
       `rekapitulasi-jumlah-kejadian-dan-dampak-bencana-menurut-provinsi-${year}.xlsx`,
     );
-    const totals = Object.fromEntries(
-      Object.entries(found).map(([field, numbers]) => [field, [...numbers.values()].reduce((sum, n) => sum + n, 0)]),
-    );
 
     try {
-      checkRecap(read(file), { year, totals });
+      checkRecap(read(file), { year, kinds });
     } catch (error) {
       problems.push(`${file}: ${error.message}`);
     }

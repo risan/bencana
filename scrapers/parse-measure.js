@@ -65,8 +65,8 @@ function numbersIn(row) {
 
 const sum = (numbers) => numbers.reduce((total, number) => total + number, 0);
 
-// Returns the number of each region by its code, all kinds of disaster together.
-// `names` has the regions of the level by name.
+// Returns `numbers`, the number of each region by its code with all kinds of disaster together, and `kinds`, the number
+// of the whole country for each kind. `names` has the regions of the level by name.
 export function parseMeasure(rows, { title, year, names, level = 'kabupaten' }) {
   const { place, headings: expected } = LEVELS[level];
 
@@ -114,39 +114,66 @@ export function parseMeasure(rows, { title, year, names, level = 'kabupaten' }) 
     throw new Error(`Only ${found.size} of ${names.size} provinces`);
   }
 
-  return found;
+  return { numbers: found, kinds: totals };
 }
 
-// The recap has the totals of the whole country for each kind of disaster. `totals` are those of the other files, and they
-// must be the same.
-export function checkRecap(rows, { year, totals }) {
+// The recap has a row for each kind of disaster in the whole country, and one with their total. `kinds` has for each of our
+// columns the numbers of the kinds in the file of that column, which must be the same.
+export function checkRecap(rows, { year, kinds }) {
   if (rows[0]?.[0] !== `Rekapitulasi Jumlah Kejadian dan Dampak Bencana Tahun ${year}`) {
     throw new Error(`Another file than the recap of ${year}: "${rows[0]?.[0]}"`);
   }
 
-  const headings = rows.find((row) => row[0] === RECAP_HEADINGS[0]);
+  const headings = rows.findIndex((row) => row[0] === RECAP_HEADINGS[0]);
 
-  if (String(headings?.filter(Boolean)) !== String(RECAP_HEADINGS)) {
-    throw new Error(`Other columns: ${headings}`);
+  if (String(rows[headings]?.filter(Boolean)) !== String(RECAP_HEADINGS)) {
+    throw new Error(`Other columns: ${rows[headings]}`);
   }
 
-  const lines = rows.filter((row) => row[1] === 'Total');
+  const lines = new Map();
 
-  if (lines.length !== 1) {
-    throw new Error(`${lines.length} totals in the recap`);
-  }
-
-  for (const [field, columns] of Object.entries(RECAP_COLUMNS)) {
-    const texts = columns.map((name) => lines[0][RECAP_HEADINGS.indexOf(name)] ?? '');
-
-    if (!texts.every((text) => /^\d+$/.test(text))) {
-      throw new Error(`Not a number: "${texts}"`);
+  for (const row of rows.slice(headings + 1).filter((cells) => cells.some(Boolean))) {
+    if (![...KINDS, 'Total'].includes(row[1]) || lines.has(row[1])) {
+      throw new Error(`Not a new row of the recap: "${row[1]}"`);
     }
 
-    const total = sum(texts.map(Number));
+    lines.set(row[1], row);
+  }
 
-    if (total !== totals[field]) {
-      throw new Error(`The recap has ${total} for ${field}, but the other files have ${totals[field]}`);
+  const missing = [...KINDS, 'Total'].filter((name) => !lines.has(name));
+
+  if (missing.length) {
+    throw new Error(`No row in the recap for ${missing.join(', ')}`);
+  }
+
+  const numberOf = (name, column) => {
+    const text = lines.get(name)[RECAP_HEADINGS.indexOf(column)] ?? '';
+
+    if (!/^\d+$/.test(text)) {
+      throw new Error(`Not a number: "${text}" for ${column} of ${name}`);
+    }
+
+    return Number(text);
+  };
+
+  for (const [field, columns] of Object.entries(RECAP_COLUMNS)) {
+    KINDS.forEach((kind, index) => {
+      const number = sum(columns.map((column) => numberOf(kind, column)));
+
+      if (number !== kinds[field][index]) {
+        throw new Error(
+          `The recap has ${number} for ${field} of ${kind}, but the other files have ${kinds[field][index]}`,
+        );
+      }
+    });
+
+    for (const column of columns) {
+      const total = numberOf('Total', column);
+      const added = sum(KINDS.map((kind) => numberOf(kind, column)));
+
+      if (total !== added) {
+        throw new Error(`The total of ${column} in the recap is ${total}, but its rows add up to ${added}`);
+      }
     }
   }
 }

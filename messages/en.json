@@ -66,6 +66,7 @@
   "map_label": "Map of disasters",
   "regions_title": "Disasters in all regions",
   "regions_lede": "Choose a province, city or regency to see its victims and damaged homes in every year.",
+  "regions_lede_apart": "Choose a region to see its victims and damaged homes year by year. Provinces have {start}–{end}. Cities and regencies have {start}–{cities_end}.",
   "region_title": "Disasters in {name}",
   "region_lede": [
     {
@@ -126,7 +127,7 @@
   "correction_change": "{field}: BNPB {before}, we {after}.",
   "csv_corrections": "The numbers of BNPB that we corrected, and why",
   "download_raw": "The CSV file of each year has the original numbers of BNPB, without our corrections. Those are in corrections.csv. For 2023, every row of BNPB has 0 flooded homes (homes_flooded). That 0 does not mean that no home was flooded.",
-  "json_fields": "Every region has the original numbers of BNPB, and then victims (dead and missing) and homes (heavy and medium damage) as on this site. When corrected is true, those two have our corrections. Do not add up provinces and regencies: a province already has its cities and regencies. A region that is not in the BNPB file of a year has zeros in the JSON. The value null means that BNPB does not give that number. When doubtful is true, a number of BNPB may be wrong; see doubts.csv.",
+  "json_fields": "Every region has the original numbers of BNPB, and then victims (dead and missing) and homes (heavy and medium damage) as on this site. When corrected is true, those two have our corrections. Do not add up provinces and regencies: a province already has its cities and regencies. In a year with numbers per city and regency, a city or regency that is not in the BNPB file has zeros in the JSON. The value null means that BNPB does not give that number. When doubtful is true, a number of BNPB may be wrong; see doubts.csv.",
   "json_provinces_only": "For {year}, there are only numbers by province. The JSON of that year has no regencies, and the JSON of a city or regency does not have that year.",
   "source_fixes_title": "Numbers that we corrected",
   "source_fixes": "BNPB sometimes recorded one disaster twice, such as once as a flood and once as a landslide. We looked for these in {link}, which has the data of BNPB for each disaster until 2019. We checked regions with two entries within four days, each with at least 3 victims and almost the same number. We count such a disaster once. We also corrected a few other numbers, because they do not fit the news reports, the number of people affected, or a later report of BNPB. The totals of provinces and the country use these corrections, so they are a little different from those of BNPB.",

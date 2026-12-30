@@ -669,6 +669,39 @@ test('a link to 2025 opens the provinces', async ({ page }) => {
   await expect(page.locator('.region-list > li')).toHaveCount(514);
 });
 
+test('a link to 2025 keeps a province, and clears a city', async ({ page }) => {
+  const params = () => Object.fromEntries(new URL(page.url()).searchParams);
+
+  for (const level of ['', '&tingkat=kota', '&tingkat=provinsi']) {
+    await open(page, `/?tahun=2025&daerah=11${level}`);
+    await expect(page.locator('.is-selected .food-price')).toHaveText('596');
+    expect(params()).toEqual({ tahun: '2025', tingkat: 'provinsi', daerah: '11' });
+  }
+
+  for (const level of ['&tingkat=provinsi', '&tingkat=kota', '']) {
+    await open(page, `/?tahun=2025&daerah=11.71${level}`);
+    await expect(page.locator('.region-list > li')).toHaveCount(38);
+    await expect(page.locator('.is-selected')).toHaveCount(0);
+  }
+
+  expect(params()).toEqual({ tahun: '2025', tingkat: 'provinsi' });
+
+  // Homes have no 2025, so the cities stay.
+  await open(page, '/?tahun=2025&lihat=homes&daerah=11.71');
+  await expect(page.locator('.is-selected')).toContainText('Kota Banda Aceh');
+});
+
+test('the list of regions and the download page say what each level has', async ({ page }) => {
+  await page.goto('/en/daerah/');
+  await expect(page.locator('.lede')).toContainText('Provinces have 2013–2025. Cities and regencies have 2013–2024.');
+
+  await page.goto('/en/download/');
+  await expect(
+    page.getByText('In a year with numbers per city and regency, a city or regency that is not'),
+  ).toBeVisible();
+  await expect(page.getByText('For 2025, there are only numbers by province.')).toBeVisible();
+});
+
 test('a province page has 2025, with its events and all homes together', async ({ page }) => {
   await page.goto('/daerah/aceh/');
 
@@ -699,6 +732,19 @@ test('a city page ends in 2024, and says what BNPB has for its province', async 
     await expect(page.getByRole('row', { name: /^2024/ })).toHaveCount(1);
     await expect(page.locator('.lede')).toContainText('2013–2024');
     await expect(page.locator('.site-freshness')).toHaveText('Data 2013–2024');
+  }
+});
+
+test('no table scrolls sideways on a small phone, also with long numbers and names', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+
+  for (const path of ['/daerah/jawa-barat/', '/daerah/banten/', '/en/daerah/jawa-barat/', '/en/daerah/banten/']) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const table of await page.locator('.table-scroll').all()) {
+      expect(await table.evaluate((box) => box.scrollWidth - box.clientWidth), path).toBe(0);
+    }
   }
 });
 

@@ -42,8 +42,11 @@ function workbook(rows) {
   });
 }
 
-// Runs the build for 2025 in a folder of its own, with one province.
-function build({ recapDead = '1' } = {}) {
+const recapLine = (name, dead) => ['', name, '9', dead, '2', '3', '4', '5', '1', '2', '3', '0', '0', '0', '0', '0'];
+const emptyLine = (name) => ['', name, ...Array(14).fill('0')];
+
+// Runs the build for 2025 in a folder of its own, with one province and only floods.
+function build({ floodDead = '1', totalDead = floodDead } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'bencana-'));
 
   mkdirSync(path.join(dir, 'data'));
@@ -74,7 +77,9 @@ function build({ recapDead = '1' } = {}) {
       'Kode Bencana,Jenis Bencana,Jumlah Kejadian,Meninggal,Hilang,Luka,Terdampak,Mengungsi,Rumah Rusak Berat,Rumah Rusak Sedang,Rumah Rusak Ringan,Satuan Pendidikan Rusak,Rumah Ibadat Rusak,Fasilitas Pelayanan Kesehatan Rusak,Kantor Rusak,Jembatan Rusak'.split(
         ',',
       ),
-      ['', 'Total', '9', recapDead, '2', '3', '4', '5', '1', '2', '3', '0', '0', '0', '0', '0'],
+      recapLine('BANJIR', floodDead),
+      ...KINDS.slice(1).map(emptyLine),
+      recapLine('Total', totalDead),
     ]),
   );
 
@@ -94,10 +99,15 @@ test('a year with files by province only has a row for each province', () => {
   assert.equal(csv.split('\n')[1], '11,1,2,3,4,5,,,,,,,,,6');
 });
 
-test('nothing is saved when the recap has another total', () => {
-  const { status, stderr, csv } = build({ recapDead: '7' });
+test('nothing is saved when the recap has another number', () => {
+  for (const [numbers, message] of [
+    [{ floodDead: '7' }, /The recap has 7 for dead of BANJIR, but the other files have 1/],
+    [{ totalDead: '7' }, /The total of Meninggal in the recap is 7, but its rows add up to 1/],
+  ]) {
+    const { status, stderr, csv } = build(numbers);
 
-  assert.equal(status, 1);
-  assert.match(stderr, /The recap has 7 for dead, but the other files have 1/);
-  assert.equal(csv, null);
+    assert.equal(status, 1);
+    assert.match(stderr, message);
+    assert.equal(csv, null);
+  }
 });

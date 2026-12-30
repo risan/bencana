@@ -30,13 +30,16 @@ const first = row('1101', 'ACEH SELATAN', '2', '3');
 const second = row('1277', 'KOTA PADANG SIDEMPUAN', '1');
 
 test('a region has the sum of all kinds of disaster', () => {
+  const { numbers, kinds } = parse([first, second, row('', 'INDONESIA', '3', '3')]);
+
   assert.deepEqual(
-    [...parse([first, second, row('', 'INDONESIA', '3', '3')])],
+    [...numbers],
     [
       ['11.01', 5],
       ['12.77', 1],
     ],
   );
+  assert.deepEqual(kinds, [3, 3, 0, 0, 0, 0, 0, 0, 0]);
 });
 
 test('a file that is not as expected stops the build', () => {
@@ -77,7 +80,7 @@ const indonesia = row('', 'INDONESIA', '3', '3');
 test('a province has the sum of all kinds of disaster', () => {
   // As in the files, with empty cells at the end of a row.
   assert.deepEqual(
-    [...parseProvinces([[...aceh, '', ''], jogja, indonesia])],
+    [...parseProvinces([[...aceh, '', ''], jogja, indonesia]).numbers],
     [
       ['11', 5],
       ['34', 1],
@@ -105,26 +108,65 @@ const RECAP =
   'Kode Bencana,Jenis Bencana,Jumlah Kejadian,Meninggal,Hilang,Luka,Terdampak,Mengungsi,Rumah Rusak Berat,Rumah Rusak Sedang,Rumah Rusak Ringan,Satuan Pendidikan Rusak,Rumah Ibadat Rusak,Fasilitas Pelayanan Kesehatan Rusak,Kantor Rusak,Jembatan Rusak'.split(
     ',',
   );
-const sums = ['', 'Total', '9', '1', '2', '3', '4', '5', '6', '7', '8', '0', '0', '0', '0', '0'];
-const totals = { dead: 1, missing: 2, injured: 3, affected: 4, displaced: 5, homes_damaged: 6 + 7 + 8 };
-const recap = (lines, { year = '2025', headings = RECAP, expected = totals } = {}) =>
-  checkRecap([[`Rekapitulasi Jumlah Kejadian dan Dampak Bencana Tahun ${year}`], headings, ...lines], {
+// In the order of the columns of the other files.
+const KINDS = HEADINGS.slice(5);
+// The columns of the recap from "Meninggal" to "Rumah Rusak Ringan": floods, earthquakes, and nothing for the others.
+const NUMBERS = { BANJIR: [1, 2, 3, 4, 5, 6, 7, 8], GEMPABUMI: [10, 20, 30, 40, 50, 60, 70, 80] };
+const lineOf = (name, numbers) => ['', name, '9', ...numbers.map(String), '0', '0', '0', '0', '0'];
+const lines = KINDS.map((kind) => lineOf(kind, NUMBERS[kind] ?? Array(8).fill(0)));
+const total = lineOf('Total', [11, 22, 33, 44, 55, 66, 77, 88]);
+const kindsOf = (floods, quakes) => KINDS.map((kind) => ({ BANJIR: floods, GEMPABUMI: quakes })[kind] ?? 0);
+const kinds = {
+  dead: kindsOf(1, 10),
+  missing: kindsOf(2, 20),
+  injured: kindsOf(3, 30),
+  affected: kindsOf(4, 40),
+  displaced: kindsOf(5, 50),
+  homes_damaged: kindsOf(6 + 7 + 8, 60 + 70 + 80),
+};
+const recap = (rows, { year = '2025', headings = RECAP, expected = kinds } = {}) =>
+  checkRecap([[`Rekapitulasi Jumlah Kejadian dan Dampak Bencana Tahun ${year}`], headings, ...rows], {
     year: '2025',
-    totals: expected,
+    kinds: expected,
   });
+const floods = KINDS.indexOf('BANJIR');
+const quakes = KINDS.indexOf('GEMPABUMI');
 
-test('the recap has the same totals as the other files', () => {
-  assert.doesNotThrow(() => recap([sums]));
+test('the recap has the same numbers as the other files', () => {
+  assert.doesNotThrow(() => recap([...lines.toReversed(), [''], total]));
 });
 
 test('a recap that is not as expected stops the build', () => {
-  assert.throws(() => recap([sums], { year: '2024' }), /Another file/);
-  assert.throws(() => recap([sums], { headings: RECAP.with(3, 'LAIN') }), /Other columns/);
-  assert.throws(() => recap([]), /0 totals/);
-  assert.throws(() => recap([sums, sums]), /2 totals/);
-  assert.throws(() => recap([sums.with(3, '')]), /Not a number/);
+  const all = [...lines, total];
 
-  for (const field of Object.keys(totals)) {
-    assert.throws(() => recap([sums], { expected: { ...totals, [field]: 0 } }), new RegExp(`for ${field},`));
+  assert.throws(() => recap(all, { year: '2024' }), /Another file/);
+  assert.throws(() => recap(all, { headings: RECAP.with(3, 'LAIN') }), /Other columns/);
+  assert.throws(() => recap(lines), /No row in the recap for Total/);
+  assert.throws(() => recap([total]), /No row in the recap for BANJIR, /);
+  assert.throws(() => recap(all.toSpliced(quakes, 1)), /No row in the recap for GEMPABUMI/);
+  assert.throws(() => recap([...all, total]), /Not a new row of the recap: "Total"/);
+  assert.throws(() => recap([...all, lines[floods]]), /Not a new row of the recap: "BANJIR"/);
+  assert.throws(() => recap([...all, lineOf('LAIN', Array(8).fill(0))]), /Not a new row of the recap: "LAIN"/);
+  assert.throws(() => recap(all.with(floods, lines[floods].with(3, ''))), /Not a number: "" for Meninggal of BANJIR/);
+  assert.throws(() => recap([...lines, total.with(10, 'x')]), /Not a number: "x" for Rumah Rusak Ringan of Total/);
+});
+
+test('a recap with another number for a kind or for the total stops the build', () => {
+  // One more flood death and one less in an earthquake: the total stays the same.
+  const moved = lines.with(floods, lines[floods].with(3, '2')).with(quakes, lines[quakes].with(3, '9'));
+
+  assert.throws(() => recap([...moved, total]), /The recap has 2 for dead of BANJIR, but the other files have 1/);
+
+  for (const field of Object.keys(kinds)) {
+    const expected = { ...kinds, [field]: kinds[field].with(quakes, 0) };
+
+    assert.throws(() => recap([...lines, total], { expected }), new RegExp(`for ${field} of GEMPABUMI,`));
+  }
+
+  for (let column = 3; column <= 10; column += 1) {
+    assert.throws(
+      () => recap([...lines, total.with(column, '1')]),
+      new RegExp(`total of ${RECAP[column]} in the recap is 1,`),
+    );
   }
 });
