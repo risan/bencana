@@ -29,6 +29,8 @@ export function useUrlState(fields) {
   onMounted(() => {
     window.addEventListener('popstate', restore);
     restore();
+    // A value that is not allowed must not stay in the address.
+    save();
     watch(
       Object.values(fields).map(({ state }) => state),
       save,

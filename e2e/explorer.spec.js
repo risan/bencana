@@ -631,7 +631,7 @@ test('2025 shows the provinces, and going back to the cities shows all years', a
   await expect(rows.first()).toContainText('Aceh');
   await expect(rows.first().locator('.food-price')).toHaveText('596');
   await expect(page.locator('.explain')).toContainText('1.880 orang di seluruh Indonesia, 2025.');
-  await expect(page).toHaveURL('/?tahun=2025&tingkat=provinsi');
+  await expect(page).toHaveURL('/?tahun=2025');
 
   await cities.click();
   await expect(page.getByLabel('Tahun')).toHaveText('Semua');
@@ -661,7 +661,7 @@ test('a link to 2025 opens the provinces', async ({ page }) => {
     await open(page, path);
     await expect(page.locator('.region-list > li')).toHaveCount(38);
     await expect(page.getByRole('status')).toHaveText('For 2025, BNPB has numbers only by province.');
-    await expect(page).toHaveURL('/en/?tahun=2025&tingkat=provinsi');
+    await expect(page).toHaveURL('/en/?tahun=2025');
   }
 
   await open(page, '/?tahun=2025&lihat=homes');
@@ -675,16 +675,15 @@ test('a link to 2025 keeps a province, and clears a city', async ({ page }) => {
   for (const level of ['', '&tingkat=kota', '&tingkat=provinsi']) {
     await open(page, `/?tahun=2025&daerah=11${level}`);
     await expect(page.locator('.is-selected .food-price')).toHaveText('596');
-    expect(params()).toEqual({ tahun: '2025', tingkat: 'provinsi', daerah: '11' });
+    expect(params()).toEqual({ tahun: '2025', daerah: '11' });
   }
 
   for (const level of ['&tingkat=provinsi', '&tingkat=kota', '']) {
     await open(page, `/?tahun=2025&daerah=11.71${level}`);
     await expect(page.locator('.region-list > li')).toHaveCount(38);
     await expect(page.locator('.is-selected')).toHaveCount(0);
+    expect(params()).toEqual({ tahun: '2025' });
   }
-
-  expect(params()).toEqual({ tahun: '2025', tingkat: 'provinsi' });
 
   // Homes have no 2025, so the cities stay.
   await open(page, '/?tahun=2025&lihat=homes&daerah=11.71');
@@ -745,6 +744,28 @@ test('no table scrolls sideways on a small phone, also with long numbers and nam
     for (const table of await page.locator('.table-scroll').all()) {
       expect(await table.evaluate((box) => box.scrollWidth - box.clientWidth), path).toBe(0);
     }
+  }
+});
+
+test('a link to 2025 loads only the borders of the provinces', async ({ page }) => {
+  const files = [];
+
+  page.on('request', (request) => files.push(request.url()));
+
+  for (const level of ['', '&tingkat=kota']) {
+    await open(page, `/?tahun=2025${level}`);
+    await expect.poll(() => files.some((url) => url.includes('provinces'))).toBe(true);
+    expect(files.filter((url) => url.includes('regencies'))).toEqual([]);
+  }
+});
+
+test('the buttons of the map do not scroll sideways on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+
+  for (const path of ['/', '/?lihat=homes', '/en/', '/en/?lihat=homes']) {
+    await open(page, path);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.locator('.map-card .seg').evaluate((box) => box.scrollWidth - box.clientWidth), path).toBe(0);
   }
 });
 

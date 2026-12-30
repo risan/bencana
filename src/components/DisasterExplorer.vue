@@ -88,12 +88,10 @@ const correctedOf = (code) =>
     .filter((item) => item.code.startsWith(code) && item.fields.includes(measure.value) && inPeriod(item.year))
     .map((item) => item.year);
 
-const isOfLevel = (code, name) => code.includes('.') === (name === 'kota');
-
 // All regions of the level with their rank, the most first.
 const ranked = computed(() => {
   const all = regions
-    .filter(({ code }) => isOfLevel(code, level.value))
+    .filter(({ code }) => code.includes('.') === (level.value === 'kota'))
     .map((region) => {
       const facts = factsOf(region.code);
 
@@ -187,19 +185,17 @@ function toggle(code) {
 }
 
 const inLevel = () => ranked.value.map(({ code }) => code);
-// A link is read before the watchers run, so its region must be one of the level that they will set.
-function allowedSelection() {
-  const isForced = isProvinceYear.value && shownYears.value.includes(Number(year.value));
-  const name = isForced ? 'provinsi' : level.value;
 
-  return regions.map(({ code }) => code).filter((code) => isOfLevel(code, name));
-}
-
+// A link is read before the watchers run, so each field here allows only what fits the fields before it.
 useUrlState({
-  tahun: { state: year, allowed: () => years.map(String), initial: () => ALL_YEARS },
-  tingkat: { state: level, allowed: () => Object.keys(BORDERS), initial: () => 'kota' },
   lihat: { state: measure, allowed: () => Object.keys(MEASURES), initial: () => 'victims' },
-  daerah: { state: selected, allowed: allowedSelection, initial: () => '' },
+  tahun: { state: year, allowed: () => shownYears.value.map(String), initial: () => ALL_YEARS },
+  tingkat: {
+    state: level,
+    allowed: () => (isProvinceYear.value ? ['provinsi'] : Object.keys(BORDERS)),
+    initial: () => (isProvinceYear.value ? 'provinsi' : 'kota'),
+  },
+  daerah: { state: selected, allowed: inLevel, initial: () => '' },
 });
 watch([measure, year], () => {
   if (year.value !== ALL_YEARS && !shownYears.value.includes(Number(year.value))) {

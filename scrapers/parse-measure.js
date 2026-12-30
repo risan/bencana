@@ -63,6 +63,10 @@ function numbersIn(row) {
   return texts.map(Number);
 }
 
+// Each heading in its own place, because the numbers are read by place. Only blank cells may follow.
+const hasColumns = (row, expected) =>
+  String(row?.slice(0, expected.length)) === String(expected) && !row.slice(expected.length).some(Boolean);
+
 const sum = (numbers) => numbers.reduce((total, number) => total + number, 0);
 
 // Returns `numbers`, the number of each region by its code with all kinds of disaster together, and `kinds`, the number
@@ -76,7 +80,7 @@ export function parseMeasure(rows, { title, year, names, level = 'kabupaten' }) 
 
   const headings = rows.findIndex((row) => row[0] === expected[0]);
 
-  if (String(rows[headings]?.filter(Boolean)) !== String(expected)) {
+  if (!hasColumns(rows[headings], expected)) {
     throw new Error(`Other columns: ${rows[headings]}`);
   }
 
@@ -126,7 +130,7 @@ export function checkRecap(rows, { year, kinds }) {
 
   const headings = rows.findIndex((row) => row[0] === RECAP_HEADINGS[0]);
 
-  if (String(rows[headings]?.filter(Boolean)) !== String(RECAP_HEADINGS)) {
+  if (!hasColumns(rows[headings], RECAP_HEADINGS)) {
     throw new Error(`Other columns: ${rows[headings]}`);
   }
 
@@ -135,6 +139,10 @@ export function checkRecap(rows, { year, kinds }) {
   for (const row of rows.slice(headings + 1).filter((cells) => cells.some(Boolean))) {
     if (![...KINDS, 'Total'].includes(row[1]) || lines.has(row[1])) {
       throw new Error(`Not a new row of the recap: "${row[1]}"`);
+    }
+
+    if (row.slice(RECAP_HEADINGS.length).some(Boolean)) {
+      throw new Error(`Too many numbers for ${row[1]}`);
     }
 
     lines.set(row[1], row);
@@ -166,14 +174,15 @@ export function checkRecap(rows, { year, kinds }) {
         );
       }
     });
+  }
 
-    for (const column of columns) {
-      const total = numberOf('Total', column);
-      const added = sum(KINDS.map((kind) => numberOf(kind, column)));
+  // Also the columns that we do not use: a mistake there means that the file is not what we think.
+  for (const column of RECAP_HEADINGS.slice(2)) {
+    const total = numberOf('Total', column);
+    const added = sum(KINDS.map((kind) => numberOf(kind, column)));
 
-      if (total !== added) {
-        throw new Error(`The total of ${column} in the recap is ${total}, but its rows add up to ${added}`);
-      }
+    if (total !== added) {
+      throw new Error(`The total of ${column} in the recap is ${total}, but its rows add up to ${added}`);
     }
   }
 }

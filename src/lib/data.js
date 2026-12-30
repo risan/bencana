@@ -45,17 +45,24 @@ export const corrections = read('corrections.csv').map(({ code, year, victims, h
 export const correctionsIn = (code) =>
   corrections.filter((item) => item.code === code || item.code.startsWith(`${code}.`));
 
-const tables = new Map(
-  years.map((year) => [
-    year,
-    new Map(
-      read(`disasters/${year}.csv`).map(({ code, ...texts }) => [
-        code,
-        Object.fromEntries(Object.entries(texts).map(([field, text]) => [field, text === '' ? null : Number(text)])),
-      ]),
-    ),
-  ]),
-);
+function tableOf(year) {
+  const rows = read(`disasters/${year}.csv`);
+  const table = new Map(
+    rows.map(({ code, ...texts }) => [
+      code,
+      Object.fromEntries(Object.entries(texts).map(([field, text]) => [field, text === '' ? null : Number(text)])),
+    ]),
+  );
+
+  // A second row would replace the first, and one city would hide the numbers of every province.
+  if (table.size !== rows.length || new Set(rows.map(({ code }) => code.includes('.'))).size > 1) {
+    throw new Error(`data/disasters/${year}.csv has a region twice, or both provinces and cities`);
+  }
+
+  return table;
+}
+
+const tables = new Map(years.map((year) => [year, tableOf(year)]));
 
 // BNPB has some years only by province. The file of such a year has no row for a city or regency.
 const yearsWithCities = new Set(

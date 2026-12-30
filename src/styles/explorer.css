@@ -253,6 +253,9 @@
   }
 }
 @media (max-width: 759px) {
+  .map-card .seg button {
+    padding: 0 var(--s-3);
+  }
   .map-page {
     display: flex;
     flex-direction: column;

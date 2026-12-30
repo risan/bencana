@@ -94,6 +94,7 @@ test('a file by province that is not as expected stops the build', () => {
   assert.throws(() => parseProvinces(all, { title: 'Jumlah Korban Hilang' }), /Another file/);
   assert.throws(() => parseProvinces(all, { year: '2024' }), /Another file/);
   assert.throws(() => parseProvinces(all, { headings: HEADINGS }), /Other columns/);
+  assert.throws(() => parseProvinces(all, { headings: PROVINCE_HEADINGS.toSpliced(5, 0, '') }), /Other columns/);
   assert.throws(() => parseProvinces(all, { headings: [...PROVINCE_HEADINGS, 'LAIN'] }), /Other columns/);
   assert.throws(() => parseProvinces([row('11', 'BALI'), jogja, indonesia]), /Not a new region/);
   assert.throws(() => parseProvinces([row('12', 'ACEH'), jogja, indonesia]), /Not a new region/);
@@ -112,9 +113,19 @@ const RECAP =
 const KINDS = HEADINGS.slice(5);
 // The columns of the recap from "Meninggal" to "Rumah Rusak Ringan": floods, earthquakes, and nothing for the others.
 const NUMBERS = { BANJIR: [1, 2, 3, 4, 5, 6, 7, 8], GEMPABUMI: [10, 20, 30, 40, 50, 60, 70, 80] };
-const lineOf = (name, numbers) => ['', name, '9', ...numbers.map(String), '0', '0', '0', '0', '0'];
+const lineOf = (name, numbers, events = 1) => [
+  '',
+  name,
+  String(events),
+  ...numbers.map(String),
+  '0',
+  '0',
+  '0',
+  '0',
+  '0',
+];
 const lines = KINDS.map((kind) => lineOf(kind, NUMBERS[kind] ?? Array(8).fill(0)));
-const total = lineOf('Total', [11, 22, 33, 44, 55, 66, 77, 88]);
+const total = lineOf('Total', [11, 22, 33, 44, 55, 66, 77, 88], 9);
 const kindsOf = (floods, quakes) => KINDS.map((kind) => ({ BANJIR: floods, GEMPABUMI: quakes })[kind] ?? 0);
 const kinds = {
   dead: kindsOf(1, 10),
@@ -141,6 +152,9 @@ test('a recap that is not as expected stops the build', () => {
 
   assert.throws(() => recap(all, { year: '2024' }), /Another file/);
   assert.throws(() => recap(all, { headings: RECAP.with(3, 'LAIN') }), /Other columns/);
+  assert.throws(() => recap(all, { headings: RECAP.toSpliced(3, 0, '') }), /Other columns/);
+  assert.throws(() => recap(all.with(floods, [...lines[floods], '1'])), /Too many numbers for BANJIR/);
+  assert.throws(() => recap(all.with(floods, lines[floods].with(11, 'x'))), /Not a number: "x" for Satuan/);
   assert.throws(() => recap(lines), /No row in the recap for Total/);
   assert.throws(() => recap([total]), /No row in the recap for BANJIR, /);
   assert.throws(() => recap(all.toSpliced(quakes, 1)), /No row in the recap for GEMPABUMI/);
@@ -163,7 +177,8 @@ test('a recap with another number for a kind or for the total stops the build', 
     assert.throws(() => recap([...lines, total], { expected }), new RegExp(`for ${field} of GEMPABUMI,`));
   }
 
-  for (let column = 3; column <= 10; column += 1) {
+  // Also the number of events, and the buildings, which we do not use.
+  for (let column = 2; column <= 15; column += 1) {
     assert.throws(
       () => recap([...lines, total.with(column, '1')]),
       new RegExp(`total of ${RECAP[column]} in the recap is 1,`),

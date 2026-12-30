@@ -98,3 +98,20 @@ test('a year without cities stops the build when a province is missing or unknow
     assert.match(stderr, /2025\.csv does not have exactly one row for each province/);
   }
 });
+
+test('a region with two rows, or cities next to provinces, stops the build', () => {
+  const provinces = [
+    ['11', 5],
+    ['12', 0],
+  ];
+
+  for (const row of [
+    ['11', 1],
+    ['11.01', 0],
+  ]) {
+    const { status, stderr } = load([...provinces, row]);
+
+    assert.equal(status, 1);
+    assert.match(stderr, /2025\.csv has a region twice, or both provinces and cities/);
+  }
+});
