@@ -6,6 +6,7 @@ import '../styles/site.css';
 import mainFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 import { FIRST_YEAR, LAST_YEAR } from '../lib/data.js';
 import { LOCALES, localizeHref, unlocalizedPath } from '../lib/i18n.js';
+import SiteFamily from '../components/SiteFamily.astro';
 import { icon } from '../lib/icons.js';
 import PageData from './PageData.astro';
 import * as m from '../paraglide/messages.js';
@@ -34,7 +35,7 @@ const CREDITS = [
   ['U.S. Geological Survey (USGS)', 'https://earthquake.usgs.gov/'],
   ['Global CMT', 'https://www.globalcmt.org/'],
   ['ISC-GEM', 'https://doi.org/10.31905/d808b825'],
-  ['Wilayah ID', 'https://wilayah.datatins.com/'],
+  ['Wilayah ID', `https://wilayah.datatins.com${locale === 'en' ? '/en/' : '/'}`],
 ];
 
 // A volcano, made of leaves of the kawung motif. favicon.svg, favicon.ico, apple-touch-icon.png and og.png in public/ have the same shape.
@@ -133,6 +134,7 @@ const themeLabel = (mode) => m.theme_label({ mode });
     </main>
     <footer class="site-footer">
       <div class="wrap footer-body">
+        <SiteFamily host="bencana.datatins.com" locale={locale} />
         <div class="footer-top">
           <p>{m.footer_disclaimer()}</p>
           <nav class="footer-links" aria-label={m.nav_footer()}>
