@@ -3,6 +3,7 @@
 //
 // The years from 2024 are on data.bnpb.go.id itself, which refuses programs. A person saves
 // them by hand in `raw/<year>/`, under their own names.
+import './browser.js';
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';

@@ -2,6 +2,7 @@
 // U.S. Geological Survey (https://earthquake.usgs.gov/fdsnws/event/1/).
 //
 // Without an option, only this year and the one before are new, because the USGS still changes those. `--all` starts in 1973.
+import './browser.js';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
